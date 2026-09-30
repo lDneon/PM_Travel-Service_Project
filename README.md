@@ -1,5 +1,5 @@
 ## Auzigo
-### a travel service website for Australians
+### A travel service website for Australians
 
 ### The platform allows users to search, compare, and filter available flight options based on their budget, prefered airlines, travel dates, routes, and number of stops. The primary focus of the project is to make it easier for Australians travelers to discover affordable flight options and make informed decisions when planning travel to the U.S.
 
@@ -38,7 +38,7 @@ In-scope version of the project available upon completion:
 > external flight data API integration,
 > USD currency,
 > user travel preferences,
-> database storage,  
+> database storage  
               
 out-of-scope version of the project available upon completion:
 > full airline reservation management,
@@ -51,7 +51,7 @@ out-of-scope version of the project available upon completion:
 > obsolute direct flight to USA,
 > refund processing through airlines,
 > cancellations processing with airlines,
-> Auzigo as a full-booking travel service,
+> Auzigo as a full-booking travel service
 
 
 
