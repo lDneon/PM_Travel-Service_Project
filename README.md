@@ -13,17 +13,15 @@ Travelers who have specific airline preferences may also need to search through 
 ## Service/Product Utilization
 Users enter their travel requirements, and the system would provide available flight options that can be filtered and compared according to their preferences. 
 ### Input & output example: 
-'''diff
-- text in #5A725F
 
 $${\color{#5A725F}
-- Departure: Sydney, Australia
-- Destination: Washington D.C, USA
-- Departure Date: 09/24/2026
-- Budget: $1800 USD
-- Preferred Airline/s: United Airlines
+Departure: Sydney, Australia
+Destination: Washington D.C, USA
+Departure Date: 09/24/2026
+Budget: $1800 USD
+Preferred Airline/s: United Airlines
 }$$
-'''                 
+              
 
 
 
