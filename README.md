@@ -22,36 +22,36 @@ Budget: $1800 USD
 Preferred Airline/s: United Airlines
 }$$
 
-###Cancellation Policy & Considerations 
+### Cancellation Policy & Considerations 
 Bookings cannot be refunded within 3 days of the scheduled flight. This policy is intended for the project's booking logic and does not represent the cancellation policy of a specific airline unless explicitly provided the airline. 
 Due to the fact that flight prices may increase during peak-travel and holiday seasons, this service will make it easier to identify affordable flight options by considering travel-date flexibility as an important part of the flight-search process.
 
 ### Project Scope
 In-scope version of the project available upon completion:
-> price filtering
-> airline filtering
-> date filtering
-> flight comparison
-> route comparison
-> flexible-date searching
-> Australia-to-USA flight searches
-> external flight data API integration
-> USD currency
-> user travel preferences
-> database storage  
+> price filtering,
+> airline filtering,
+> date filtering,
+> flight comparison,
+> route comparison,
+> flexible-date searching,
+> Australia-to-USA flight searches,
+> external flight data API integration,
+> USD currency,
+> user travel preferences,
+> database storage,  
               
 out-of-scope version of the project available upon completion:
-> full airline reservation management
-> comprehensive hotel booking
-> rental-car booking
-> travel insurance
-> other possible international destination
-> guaranteed obsolute low fair prices
-> Auzigo operating its own airline
-> obsolute direct flight to USA
-> refund processing through airlines
-> cancellations processing with airlines
-> Auzigo as a full-booking travel service
+> full airline reservation management,
+> comprehensive hotel booking,
+> rental-car booking,
+> travel insurance,
+> other possible international destination,
+> guaranteed obsolute low fair prices,
+> Auzigo operating its own airline,
+> obsolute direct flight to USA,
+> refund processing through airlines,
+> cancellations processing with airlines,
+> Auzigo as a full-booking travel service,
 
 
 
