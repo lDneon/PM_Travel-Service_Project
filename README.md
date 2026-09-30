@@ -15,7 +15,7 @@ Users enter their travel requirements, and the system would provide available fl
 ### Input & output example: 
 '''diff
 - text in #5A725F
-'''
+
 $${\color{#5A725F}
 - Departure: Sydney, Australia
 - Destination: Washington D.C, USA
@@ -23,7 +23,7 @@ $${\color{#5A725F}
 - Budget: $1800 USD
 - Preferred Airline/s: United Airlines
 }$$
-                     
+'''                 
 
 
 
