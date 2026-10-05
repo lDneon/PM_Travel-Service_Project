@@ -1,3 +1,4 @@
+<img width="200" height="200" alt="logo 2 new text" src="https://github.com/user-attachments/assets/77df694b-4540-4c2a-8a1b-47afdf16e342" />
 ## Auzigo
 ### A travel service website for Australians
 
