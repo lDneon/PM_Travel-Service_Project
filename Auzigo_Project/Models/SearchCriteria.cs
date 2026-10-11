@@ -4,6 +4,7 @@ namespace Auzigo.Models;
 
 public class SearchCriteria : IValidatableObject
 {
+    // Format only: airport existence and Australia-to-USA eligibility await a provider.
     [Required, RegularExpression(@"^[A-Za-z]{3}$", ErrorMessage = "Enter a three-letter departure airport code.")]
     public string DepartureAirport { get; set; } = string.Empty;
 
@@ -19,7 +20,12 @@ public class SearchCriteria : IValidatableObject
     [StringLength(100)]
     public string? PreferredAirline { get; set; }
 
-    [Range(0, int.MaxValue, ErrorMessage = "Maximum stops cannot be negative.")]
+    // Phase 1 guardrails, not airline rules: allow up to four connections and
+    // searches up to 365 days ahead. Revisit with the selected provider.
+    public const int MaximumAllowedStops = 4;
+    public const int MaximumAdvanceDays = 365;
+
+    [Range(0, MaximumAllowedStops, ErrorMessage = "Maximum stops must be between 0 and 4.")]
     public int? MaximumStops { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -30,10 +36,14 @@ public class SearchCriteria : IValidatableObject
             yield return new ValidationResult("Departure and destination must differ.", [nameof(DestinationAirport)]);
         }
 
-        // UTC is the initial date boundary until the team agrees on airport-local rules.
-        if (DepartureDate is { } date && date < DateOnly.FromDateTime(DateTime.UtcNow))
+        // All users use the UTC calendar date, inclusive of today and day 365.
+        // This is deliberately not the server timezone or an inferred airport timezone.
+        // MVC resolves the clock from DI; standalone validation may supply a test clock.
+        var clock = validationContext.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System;
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        if (DepartureDate is { } date && (date < today || date > today.AddDays(MaximumAdvanceDays)))
         {
-            yield return new ValidationResult("Departure date cannot be in the past (UTC).", [nameof(DepartureDate)]);
+            yield return new ValidationResult("Departure date must be between today and 365 days ahead, inclusive (UTC).", [nameof(DepartureDate)]);
         }
     }
 }

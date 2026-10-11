@@ -1,8 +1,33 @@
-@model IReadOnlyList<Auzigo.Models.Flight>
+@model Auzigo.Models.SearchResultsViewModel
 @{
     ViewData["Title"] = "Flight search";
 }
 <h1>Flight search</h1>
-<div asp-validation-summary="All"></div>
-<p>Flight search is a placeholder. No flight provider is connected and no live results are available.</p>
+@if (!Model.IsValidSearch)
+{
+    <p>Search was not performed. Correct the submitted criteria below.</p>
+    <div asp-validation-summary="All"></div>
+}
+else
+{
+    <p>Criteria accepted. Flight search is a placeholder: no provider is connected and availability has not been checked.</p>
+}
+@* Flat field names match the query contract. HTML helpers preserve even invalid raw
+   ModelState values (for example an unparseable date) and encode submitted text. *@
+<form asp-controller="Flights" asp-action="Search" method="get">
+    <label for="DepartureAirport">Departure airport code</label>
+    @Html.TextBox("DepartureAirport", Model.Criteria.DepartureAirport)
+    <label for="DestinationAirport">Destination airport code</label>
+    @Html.TextBox("DestinationAirport", Model.Criteria.DestinationAirport)
+    <label for="DepartureDate">Departure date (YYYY-MM-DD, UTC policy)</label>
+    @Html.TextBox("DepartureDate", Model.Criteria.DepartureDate?.ToString("yyyy-MM-dd"))
+    <label for="Budget">Optional budget (USD)</label>
+    @Html.TextBox("Budget", Model.Criteria.Budget)
+    <label for="PreferredAirline">Optional preferred airline</label>
+    @Html.TextBox("PreferredAirline", Model.Criteria.PreferredAirline)
+    <label for="MaximumStops">Optional maximum stops (0–4)</label>
+    @Html.TextBox("MaximumStops", Model.Criteria.MaximumStops)
+    <button type="submit">Search</button>
+</form>
+<p>Three-letter codes are checked for format only, not airport existence or route eligibility.</p>
 <a asp-controller="Home" asp-action="Index">Home</a>

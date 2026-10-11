@@ -12,10 +12,10 @@ public class FlightsController(IFlightService flightService) : Controller
         if (!ModelState.IsValid)
         {
             Response.StatusCode = StatusCodes.Status400BadRequest;
-            return View("SearchResults", Array.Empty<Flight>());
+            return View("SearchResults", new SearchResultsViewModel { Criteria = criteria, IsValidSearch = false });
         }
 
         var flights = await flightService.SearchAsync(criteria, cancellationToken);
-        return View("SearchResults", flights);
+        return View("SearchResults", new SearchResultsViewModel { Criteria = criteria, Flights = flights, IsValidSearch = true });
     }
 }

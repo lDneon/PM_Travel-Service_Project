@@ -2,6 +2,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<Auzigo.Services.IFlightService, Auzigo.Services.FlightService>();
 
 var app = builder.Build();
@@ -28,3 +29,6 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+// Expose the entry point for in-process MVC integration tests.
+public partial class Program { }

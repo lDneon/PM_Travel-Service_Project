@@ -5,6 +5,8 @@ VisualStudioVersion = 17.5.002.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Auzigo", "Auzigo_Project\Auzigo.csproj", "{4C52BC6F-2517-4371-8122-C05B7701078F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auzigo.Tests", "Auzigo.Tests\Auzigo.Tests.csproj", "{A8A770E0-ABEB-4971-8CD3-57D349928C57}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{4C52BC6F-2517-4371-8122-C05B7701078F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4C52BC6F-2517-4371-8122-C05B7701078F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4C52BC6F-2517-4371-8122-C05B7701078F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8A770E0-ABEB-4971-8CD3-57D349928C57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8A770E0-ABEB-4971-8CD3-57D349928C57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8A770E0-ABEB-4971-8CD3-57D349928C57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8A770E0-ABEB-4971-8CD3-57D349928C57}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
