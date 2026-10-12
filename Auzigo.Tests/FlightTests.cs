@@ -70,10 +70,12 @@ public class FlightTests
     }
 
     [Fact]
-    public async Task PlaceholderReturnsEmptyAndRejectsNullAndCancellation()
+    public async Task UnmatchedSampleDateReturnsEmptyAndRejectsNullAndCancellation()
     {
-        var service = new FlightService();
-        Assert.Empty(await service.SearchAsync(SearchCriteriaTests.Valid()));
+        var service = new FlightService(new RequestUtcDate(new FixedClock()));
+        var unmatched = SearchCriteriaTests.Valid();
+        unmatched.DepartureDate = unmatched.DepartureDate!.Value.AddDays(2);
+        Assert.Empty(await service.SearchAsync(unmatched));
         await Assert.ThrowsAsync<ArgumentNullException>(() => service.SearchAsync(null!));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();

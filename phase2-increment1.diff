@@ -1,0 +1,125 @@
+diff --git a/Auzigo.Tests/ApplicationTests.cs b/Auzigo.Tests/ApplicationTests.cs
+index 7d272e8..cf8741e 100644
+--- a/Auzigo.Tests/ApplicationTests.cs
++++ b/Auzigo.Tests/ApplicationTests.cs
+@@ -43,7 +43,7 @@ public class ApplicationTests
+     }
+ 
+     [Fact]
+-    public async Task DependencyInjectionUsesScopedPlaceholder()
++    public async Task DependencyInjectionUsesScopedSampleService()
+     {
+         await using var factory = Factory();
+         using var first = factory.Services.CreateScope();
+@@ -55,13 +55,13 @@ public class ApplicationTests
+     }
+ 
+     [Fact]
+-    public async Task ValidSearchUsesInjectedClockAndDisplaysPlaceholder()
++    public async Task ValidSearchUsesInjectedClockAndDisplaysSampleNotice()
+     {
+         await using var factory = Factory();
+         using var client = Client(factory);
+         var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=2030-01-01");
+         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+-        Assert.Contains("Criteria accepted.", await response.Content.ReadAsStringAsync());
++        Assert.Contains("Found 0 matching sample flights.", await response.Content.ReadAsStringAsync());
+     }
+ 
+     [Fact]
+diff --git a/Auzigo.Tests/FlightTests.cs b/Auzigo.Tests/FlightTests.cs
+index f810e87..35ac147 100644
+--- a/Auzigo.Tests/FlightTests.cs
++++ b/Auzigo.Tests/FlightTests.cs
+@@ -70,7 +70,7 @@ public class FlightTests
+     }
+ 
+     [Fact]
+-    public async Task PlaceholderReturnsEmptyAndRejectsNullAndCancellation()
++    public async Task UnmatchedSampleDateReturnsEmptyAndRejectsNullAndCancellation()
+     {
+         var service = new FlightService();
+         Assert.Empty(await service.SearchAsync(SearchCriteriaTests.Valid()));
+diff --git a/Auzigo_Project/Services/FlightService.cs b/Auzigo_Project/Services/FlightService.cs
+index 306be55..d0e33cd 100644
+--- a/Auzigo_Project/Services/FlightService.cs
++++ b/Auzigo_Project/Services/FlightService.cs
+@@ -2,7 +2,7 @@ using Auzigo.Models;
+ 
+ namespace Auzigo.Services;
+ 
+-// Placeholder only: no external requests, fabricated offers, or database operations.
++// Development sample search only. No live API, exchange rates, booking, or persistence.
+ public class FlightService : IFlightService
+ {
+     /// <inheritdoc />
+@@ -10,6 +10,30 @@ public class FlightService : IFlightService
+     {
+         ArgumentNullException.ThrowIfNull(criteria);
+         cancellationToken.ThrowIfCancellationRequested();
+-        return Task.FromResult<IReadOnlyList<Flight>>(Array.Empty<Flight>());
++
++        var matches = new List<Flight>();
++        foreach (var flight in SampleFlightData.Create())
++        {
++            cancellationToken.ThrowIfCancellationRequested();
++            if (!string.Equals(flight.DepartureAirport, criteria.DepartureAirport, StringComparison.OrdinalIgnoreCase) ||
++                !string.Equals(flight.DestinationAirport, criteria.DestinationAirport, StringComparison.OrdinalIgnoreCase) ||
++                DateOnly.FromDateTime(flight.DepartureTime.DateTime) != criteria.DepartureDate ||
++                (criteria.Budget is { } budget && flight.Price > budget) ||
++                (criteria.MaximumStops is { } stops && flight.Stops > stops) ||
++                (!string.IsNullOrWhiteSpace(criteria.PreferredAirline) &&
++                 !string.Equals(flight.Airline, criteria.PreferredAirline, StringComparison.OrdinalIgnoreCase)))
++            {
++                continue;
++            }
++
++            matches.Add(flight);
++        }
++
++        IReadOnlyList<Flight> results = matches.OrderBy(f => f.Price)
++            .ThenBy(f => f.DepartureTime)
++            .ThenBy(f => f.Id, StringComparer.Ordinal)
++            .ToArray();
++        cancellationToken.ThrowIfCancellationRequested();
++        return Task.FromResult(results);
+     }
+ }
+diff --git a/Auzigo_Project/Services/IFlightService.cs b/Auzigo_Project/Services/IFlightService.cs
+index 4bd5639..f80bc2d 100644
+--- a/Auzigo_Project/Services/IFlightService.cs
++++ b/Auzigo_Project/Services/IFlightService.cs
+@@ -5,13 +5,15 @@ namespace Auzigo.Services;
+ public interface IFlightService
+ {
+     /// <summary>
+-    /// Searches using already validated criteria. Future providers must match airports
+-    /// (case-insensitive) and departure date, apply the optional inclusive USD budget
+-    /// and maximum stops, and match an optional airline case-insensitively.
++    /// Searches using already validated criteria. Implementations match airports
++    /// (case-insensitive) and departure calendar date at the timestamp offset,
++    /// apply the optional inclusive USD budget
++    /// and maximum stops, and match an optional airline exactly, case-insensitively.
++    /// Null, empty, or whitespace-only airline preferences mean no airline filter.
+     /// Return total prices in USD; never relabel another currency as USD.
+     /// Sort by price ascending, then departure time, then ordinal offer ID.
+-    /// An empty list means no matches for an implemented provider. The Phase 1
+-    /// placeholder always returns empty and does not establish actual availability.
++    /// An empty list means no matches. The current implementation searches fictional
++    /// fixed-date USD samples only; results do not establish actual availability.
+     /// Honor cancellation with OperationCanceledException. Provider failures must
+     /// propagate as failures, never masquerade as empty results; provider-specific
+     /// exception mapping and fare/date semantics will be agreed at integration time.
+diff --git a/Auzigo_Project/Views/Flights/SearchResults.cshtml b/Auzigo_Project/Views/Flights/SearchResults.cshtml
+index 2032c3b..761bd4f 100644
+--- a/Auzigo_Project/Views/Flights/SearchResults.cshtml
++++ b/Auzigo_Project/Views/Flights/SearchResults.cshtml
+@@ -10,7 +10,7 @@
+ }
+ else
+ {
+-    <p>Criteria accepted. Flight search is a placeholder: no provider is connected and availability has not been checked.</p>
++    <p>Criteria accepted. Found @Model.Flights.Count matching sample flights. Sample data only; no live availability or booking.</p>
+ }
+ @* Flat field names match the query contract. HTML helpers preserve even invalid raw
+    ModelState values (for example an unparseable date) and encode submitted text. *@
