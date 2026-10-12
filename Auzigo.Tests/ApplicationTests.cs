@@ -81,7 +81,7 @@ public class ApplicationTests
         using var client = Client(factory);
         var date = DateOnly.FromDateTime(now.UtcDateTime).AddDays(days)
             .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date);
+        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date + "&ReturnDate=" + date);
         Assert.Equal(status, (int)response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains(status == 200 ? $"Found {count} matching sample flights." : "Search was not performed.", html);
@@ -132,7 +132,7 @@ public class ApplicationTests
         using var client = Client(factory);
         var originalDate = DateOnly.FromDateTime(start.UtcDateTime);
         var date = originalDate.AddDays(days).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date);
+        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date + "&ReturnDate=" + date);
         Assert.Equal(status, (int)response.StatusCode);
         Assert.Equal(status == 200, filter.ValidationWasValid);
         Assert.Equal(originalDate, filter.DateBeforeAdvance);
