@@ -43,7 +43,7 @@ public class ApplicationTests
     }
 
     [Fact]
-    public async Task DependencyInjectionUsesScopedPlaceholder()
+    public async Task DependencyInjectionUsesScopedSampleService()
     {
         await using var factory = Factory();
         using var first = factory.Services.CreateScope();
@@ -55,13 +55,13 @@ public class ApplicationTests
     }
 
     [Fact]
-    public async Task ValidSearchUsesInjectedClockAndDisplaysPlaceholder()
+    public async Task ValidSearchUsesInjectedClockAndDisplaysSampleNotice()
     {
         await using var factory = Factory();
         using var client = Client(factory);
         var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=2030-01-01");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Criteria accepted.", await response.Content.ReadAsStringAsync());
+        Assert.Contains("Found 0 matching sample flights.", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

@@ -70,7 +70,7 @@ public class FlightTests
     }
 
     [Fact]
-    public async Task PlaceholderReturnsEmptyAndRejectsNullAndCancellation()
+    public async Task UnmatchedSampleDateReturnsEmptyAndRejectsNullAndCancellation()
     {
         var service = new FlightService();
         Assert.Empty(await service.SearchAsync(SearchCriteriaTests.Valid()));
