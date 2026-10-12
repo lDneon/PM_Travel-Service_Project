@@ -5,6 +5,20 @@ namespace Auzigo.Models;
 
 public class SearchCriteria : IValidatableObject
 {
+    // Backward-compatible defaults. Counts are request metadata only:
+    // sample prices and availability are not adjusted for the travel party.
+    [EnumDataType(typeof(TripType), ErrorMessage = "Trip type must be OneWay or Roundtrip.")]
+    public TripType TripType { get; set; } = TripType.OneWay;
+
+    [Range(1, 10, ErrorMessage = "Home search requires between 1 and 10 adults.")]
+    public int AdultCount { get; set; } = 1;
+
+    [Range(0, 4, ErrorMessage = "Child count must be between 0 and 4.")]
+    public int ChildCount { get; set; }
+
+    [DataType(DataType.Date)]
+    public DateOnly? ReturnDate { get; set; }
+
     // Format only: airport existence and Australia-to-USA eligibility await a provider.
     [Required, RegularExpression(@"^[A-Za-z]{3}$", ErrorMessage = "Enter a three-letter departure airport code.")]
     public string DepartureAirport { get; set; } = string.Empty;
@@ -29,7 +43,7 @@ public class SearchCriteria : IValidatableObject
     [Range(0, MaximumAllowedStops, ErrorMessage = "Maximum stops must be between 0 and 4.")]
     public int? MaximumStops { get; set; }
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (!string.IsNullOrWhiteSpace(DepartureAirport) &&
             string.Equals(DepartureAirport, DestinationAirport, StringComparison.OrdinalIgnoreCase))
@@ -44,6 +58,24 @@ public class SearchCriteria : IValidatableObject
         var snapshot = validationContext.GetService(typeof(RequestUtcDate)) as RequestUtcDate;
         var today = snapshot?.Today ?? new RequestUtcDate(
             validationContext.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System).Today;
+        if (TripType == TripType.Roundtrip && ReturnDate is null)
+        {
+            yield return new ValidationResult("Return date is required for roundtrip requests.", [nameof(ReturnDate)]);
+        }
+
+        if (ReturnDate is { } returnDate)
+        {
+            if (returnDate < today || returnDate > today.AddDays(MaximumAdvanceDays))
+            {
+                yield return new ValidationResult("Return date must be between today and 365 days ahead, inclusive (UTC).", [nameof(ReturnDate)]);
+            }
+
+            if (DepartureDate is { } departure && returnDate < departure)
+            {
+                yield return new ValidationResult("Return date cannot be earlier than departure date.", [nameof(ReturnDate)]);
+            }
+        }
+
         if (DepartureDate is { } date && (date < today || date > today.AddDays(MaximumAdvanceDays)))
         {
             yield return new ValidationResult("Departure date must be between today and 365 days ahead, inclusive (UTC).", [nameof(DepartureDate)]);
