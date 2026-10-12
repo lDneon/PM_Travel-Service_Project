@@ -13,7 +13,7 @@ public interface IFlightService
     /// Return total prices in USD; never relabel another currency as USD.
     /// Sort by price ascending, then departure time, then ordinal offer ID.
     /// An empty list means no matches. The current implementation searches fictional
-    /// fixed-date USD samples only; results do not establish actual availability.
+    /// clock-relative USD samples for UTC today and tomorrow only; results do not establish actual availability.
     /// Honor cancellation with OperationCanceledException. Provider failures must
     /// propagate as failures, never masquerade as empty results; provider-specific
     /// exception mapping and fare/date semantics will be agreed at integration time.

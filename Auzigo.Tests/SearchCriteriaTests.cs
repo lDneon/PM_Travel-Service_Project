@@ -6,7 +6,10 @@ namespace Auzigo.Tests;
 
 public sealed class FixedClock : TimeProvider
 {
-    public override DateTimeOffset GetUtcNow() => new(2030, 1, 1, 0, 30, 0, TimeSpan.Zero);
+    private readonly DateTimeOffset now;
+    public FixedClock() : this(new DateTimeOffset(2030, 1, 1, 0, 30, 0, TimeSpan.Zero)) { }
+    public FixedClock(DateTimeOffset now) => this.now = now;
+    public override DateTimeOffset GetUtcNow() => now;
 }
 
 public class SearchCriteriaTests

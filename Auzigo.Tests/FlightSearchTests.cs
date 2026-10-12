@@ -10,11 +10,11 @@ public class FlightSearchTests
     private static SearchCriteria Criteria() => new()
     {
         DepartureAirport = "SYD", DestinationAirport = "LAX",
-        DepartureDate = new DateOnly(2026, 11, 1)
+        DepartureDate = new DateOnly(2030, 1, 1)
     };
 
     private static async Task<string[]> Ids(SearchCriteria criteria) =>
-        (await new FlightService().SearchAsync(criteria)).Select(f => f.Id).ToArray();
+        (await new FlightService(new RequestUtcDate(new FixedClock())).SearchAsync(criteria)).Select(f => f.Id).ToArray();
 
     [Fact]
     public async Task SortsByPriceThenDepartureThenOrdinalId()
@@ -36,7 +36,7 @@ public class FlightSearchTests
         var criteria = Criteria();
         criteria.DepartureAirport = origin;
         criteria.DestinationAirport = destination;
-        criteria.DepartureDate = new DateOnly(2026, 11, day);
+        criteria.DepartureDate = new DateOnly(2030, 1, day);
         Assert.Equal(count, (await Ids(criteria)).Length);
     }
 
@@ -94,16 +94,16 @@ public class FlightSearchTests
     [Fact]
     public async Task LocalMidnightAndEndOfDayAreIncludedEvenWhenUtcDateDiffers()
     {
-        var results = await new FlightService().SearchAsync(Criteria());
+        var results = await new FlightService(new RequestUtcDate(new FixedClock())).SearchAsync(Criteria());
         var midnight = Assert.Single(results, f => f.Id == "SAMPLE-09");
-        Assert.Equal(new DateOnly(2026, 10, 31), DateOnly.FromDateTime(midnight.DepartureTime.UtcDateTime));
+        Assert.Equal(new DateOnly(2029, 12, 31), DateOnly.FromDateTime(midnight.DepartureTime.UtcDateTime));
         Assert.Contains(results, f => f.Id == "SAMPLE-10" && f.DepartureTime.Hour == 23 && f.DepartureTime.Minute == 59);
     }
 
     [Fact]
     public async Task ReturnedDataIsUsdDeterministicAndIsolatedBetweenRequests()
     {
-        var service = new FlightService();
+        var service = new FlightService(new RequestUtcDate(new FixedClock()));
         var first = await service.SearchAsync(Criteria());
         Assert.All(first, f =>
         {
@@ -129,14 +129,14 @@ public class FlightSearchTests
         var criteria = Criteria();
         criteria.DepartureAirport = "ZZZ";
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new FlightService().SearchAsync(criteria, cancellation.Token));
+            () => new FlightService(new RequestUtcDate(new FixedClock())).SearchAsync(criteria, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
     }
 
     [Fact]
     public async Task RealServiceResultsReachControllerViewModel()
     {
-        var controller = new FlightsController(new FlightService());
+        var controller = new FlightsController(new FlightService(new RequestUtcDate(new FixedClock())));
         var criteria = Criteria();
         var view = Assert.IsType<ViewResult>(await controller.Search(criteria, default));
         var model = Assert.IsType<SearchResultsViewModel>(view.Model);

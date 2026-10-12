@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Auzigo.Services;
 
 namespace Auzigo.Models;
 
@@ -38,9 +39,11 @@ public class SearchCriteria : IValidatableObject
 
         // All users use the UTC calendar date, inclusive of today and day 365.
         // This is deliberately not the server timezone or an inferred airport timezone.
-        // MVC resolves the clock from DI; standalone validation may supply a test clock.
-        var clock = validationContext.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System;
-        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        // MVC resolves the authoritative request snapshot from its DI scope.
+        // Standalone DataAnnotations callers without a request scope retain clock-based validation.
+        var snapshot = validationContext.GetService(typeof(RequestUtcDate)) as RequestUtcDate;
+        var today = snapshot?.Today ?? new RequestUtcDate(
+            validationContext.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System).Today;
         if (DepartureDate is { } date && (date < today || date > today.AddDays(MaximumAdvanceDays)))
         {
             yield return new ValidationResult("Departure date must be between today and 365 days ahead, inclusive (UTC).", [nameof(DepartureDate)]);

@@ -2,6 +2,8 @@ using System.Net;
 using Auzigo.Models;
 using Auzigo.Services;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,14 +13,14 @@ namespace Auzigo.Tests;
 
 public class ApplicationTests
 {
-    private static WebApplicationFactory<Program> Factory(string environment = "Production") =>
+    private static WebApplicationFactory<Program> Factory(string environment = "Production", TimeProvider? clock = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<TimeProvider>();
-                services.AddSingleton<TimeProvider>(new FixedClock());
+                services.AddSingleton<TimeProvider>(clock ?? new FixedClock());
                 services.Configure<HttpsRedirectionOptions>(options => options.HttpsPort = 443);
             });
         });
@@ -61,7 +63,91 @@ public class ApplicationTests
         using var client = Client(factory);
         var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=2030-01-01");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Found 0 matching sample flights.", await response.Content.ReadAsStringAsync());
+        Assert.Contains("Found 7 matching sample flights.", await response.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("2028-02-28T23:59:59Z", 0, 200, 7)]
+    [InlineData("2028-02-28T23:59:59Z", 1, 200, 1)]
+    [InlineData("2030-12-31T23:59:59Z", 1, 200, 1)]
+    [InlineData("2040-06-30T00:00:00Z", 0, 200, 7)]
+    [InlineData("2040-06-30T00:00:00Z", 365, 200, 0)]
+    [InlineData("2040-06-30T00:00:00Z", -1, 400, 0)]
+    [InlineData("2040-06-30T00:00:00Z", 366, 400, 0)]
+    public async Task MvcValidationAndSampleDatesUseSameClock(string instant, int days, int status, int count)
+    {
+        var now = DateTimeOffset.Parse(instant, System.Globalization.CultureInfo.InvariantCulture);
+        await using var factory = Factory(clock: new FixedClock(now));
+        using var client = Client(factory);
+        var date = DateOnly.FromDateTime(now.UtcDateTime).AddDays(days)
+            .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date);
+        Assert.Equal(status, (int)response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains(status == 200 ? $"Found {count} matching sample flights." : "Search was not performed.", html);
+    }
+
+    private sealed class AdvancingClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+        public int Reads { get; private set; }
+        public override DateTimeOffset GetUtcNow()
+        {
+            Reads++;
+            return Now;
+        }
+    }
+
+    // Action filters run after MVC model binding/validation, before the action.
+    private sealed class CrossMidnightFilter(AdvancingClock clock) : ActionFilterAttribute
+    {
+        public bool? ValidationWasValid { get; private set; }
+        public DateOnly? DateBeforeAdvance { get; private set; }
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            ValidationWasValid = context.ModelState.IsValid;
+            DateBeforeAdvance = context.HttpContext.RequestServices
+                .GetRequiredService<RequestUtcDate>().Today;
+            clock.Now = clock.Now.AddSeconds(2);
+        }
+    }
+
+    [Theory]
+    [InlineData("2028-02-28T23:59:59Z", 0, 200, 7)]
+    [InlineData("2028-02-29T23:59:59Z", 0, 200, 7)]
+    [InlineData("2030-12-31T23:59:59Z", 0, 200, 7)]
+    [InlineData("2030-12-31T23:59:59Z", 1, 200, 1)]
+    [InlineData("2030-12-31T23:59:59Z", 365, 200, 0)]
+    [InlineData("2030-12-31T23:59:59Z", 366, 400, 0)]
+    [InlineData("2030-12-31T23:59:59Z", -1, 400, 0)]
+    public async Task ValidationAndSearchShareOriginalRequestDateAcrossMidnight(
+        string instant, int days, int status, int count)
+    {
+        var start = DateTimeOffset.Parse(instant, System.Globalization.CultureInfo.InvariantCulture);
+        var clock = new AdvancingClock(start);
+        var filter = new CrossMidnightFilter(clock);
+        await using var factory = Factory(clock: clock).WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
+                services.Configure<MvcOptions>(options => options.Filters.Add(filter))));
+        using var client = Client(factory);
+        var originalDate = DateOnly.FromDateTime(start.UtcDateTime);
+        var date = originalDate.AddDays(days).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var response = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + date);
+        Assert.Equal(status, (int)response.StatusCode);
+        Assert.Equal(status == 200, filter.ValidationWasValid);
+        Assert.Equal(originalDate, filter.DateBeforeAdvance);
+        Assert.Equal(originalDate.AddDays(1), DateOnly.FromDateTime(clock.Now.UtcDateTime));
+        Assert.Equal(1, clock.Reads);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains(status == 200 ? $"Found {count} matching sample flights." : "Search was not performed.", html);
+
+        // A separate HTTP request must capture the new date, not reuse the prior scope.
+        var nextDate = originalDate.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var nextResponse = await client.GetAsync("/Flights/Search?DepartureAirport=SYD&DestinationAirport=LAX&DepartureDate=" + nextDate);
+        Assert.Equal(HttpStatusCode.OK, nextResponse.StatusCode);
+        Assert.Contains("Found 7 matching sample flights.", await nextResponse.Content.ReadAsStringAsync());
+        Assert.Equal(originalDate.AddDays(1), filter.DateBeforeAdvance);
+        Assert.Equal(2, clock.Reads);
     }
 
     [Fact]

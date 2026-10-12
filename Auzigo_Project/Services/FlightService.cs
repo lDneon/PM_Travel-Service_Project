@@ -3,7 +3,7 @@ using Auzigo.Models;
 namespace Auzigo.Services;
 
 // Development sample search only. No live API, exchange rates, booking, or persistence.
-public class FlightService : IFlightService
+public class FlightService(RequestUtcDate requestDate) : IFlightService
 {
     /// <inheritdoc />
     public Task<IReadOnlyList<Flight>> SearchAsync(SearchCriteria criteria, CancellationToken cancellationToken = default)
@@ -11,8 +11,10 @@ public class FlightService : IFlightService
         ArgumentNullException.ThrowIfNull(criteria);
         cancellationToken.ThrowIfCancellationRequested();
 
+        // Use the same request snapshot as MVC validation, even across midnight.
+        var sampleDate = requestDate.Today;
         var matches = new List<Flight>();
-        foreach (var flight in SampleFlightData.Create())
+        foreach (var flight in SampleFlightData.Create(sampleDate))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!string.Equals(flight.DepartureAirport, criteria.DepartureAirport, StringComparison.OrdinalIgnoreCase) ||
