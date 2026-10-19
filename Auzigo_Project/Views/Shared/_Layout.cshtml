@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -8,8 +8,12 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Auzigo.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body class="@(ViewData["HomePage"] is true ? "home-page" : "")">
+    <a class="visually-hidden-focusable" href="#main-content">Skip to content</a>
+    @if (ViewData["HomePage"] is not true)
+    {
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
@@ -31,8 +35,9 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    }
+    <div class="@(ViewData["HomePage"] is true ? "home-container" : "container")">
+        <main id="main-content" tabindex="-1" class="pb-3">
             @RenderBody()
         </main>
     </div>

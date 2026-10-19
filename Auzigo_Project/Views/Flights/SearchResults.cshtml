@@ -14,7 +14,7 @@ else
 }
 @* Flat field names match the query contract. HTML helpers preserve even invalid raw
    ModelState values (for example an unparseable date) and encode submitted text. *@
-<form asp-controller="Flights" asp-action="Search" method="get">
+<form class="row g-2 mb-3" asp-controller="Flights" asp-action="Search" method="get">
     <label for="DepartureAirport">Departure airport code</label>
     @Html.TextBox("DepartureAirport", Model.Criteria.DepartureAirport)
     <label for="DestinationAirport">Destination airport code</label>
@@ -27,7 +27,38 @@ else
     @Html.TextBox("PreferredAirline", Model.Criteria.PreferredAirline)
     <label for="MaximumStops">Optional maximum stops (0–4)</label>
     @Html.TextBox("MaximumStops", Model.Criteria.MaximumStops)
-    <button type="submit">Search</button>
+    <label for="TripType">Trip type (roundtrip unavailable)</label>
+    <select id="TripType" name="TripType"><option value="OneWay">One-way</option><option disabled>Roundtrip — coming soon</option></select>
+    <label for="AdultCount">Adults (1–10)</label>
+    @Html.TextBox("AdultCount", Model.Criteria.AdultCount, new { type = "number", min = "1", max = "10", required = "required" })
+    <label for="ChildCount">Children (0–4)</label>
+    @Html.TextBox("ChildCount", Model.Criteria.ChildCount, new { type = "number", min = "0", max = "4", required = "required" })
+    <button type="submit" class="btn btn-primary">Search</button>
 </form>
 <p>Three-letter codes are checked for format only, not airport existence or route eligibility.</p>
 <a asp-controller="Home" asp-action="Index">Home</a>
+
+@if (Model.IsValidSearch)
+{
+    @if (Model.Flights.Count == 0)
+    {
+        <p role="status">No sample flights matched your search. Try different criteria.</p>
+    }
+    else
+    {
+        <h2>Matching sample flights</h2>
+        <p>USD fares are not party totals. Traveler counts do not adjust sample prices.</p>
+        <div class="row g-3">
+        @foreach (var flight in Model.Flights)
+        {
+            <article class="col-12 col-md-6">
+                <div class="card h-100"><div class="card-body">
+                    <h3 class="h5">@flight.DepartureAirport to @flight.DestinationAirport — @flight.Airline</h3>
+                    <p>Departure: @flight.DepartureTime.ToString("u")<br />Arrival: @flight.ArrivalTime.ToString("u")</p>
+                    <p>@flight.Stops stop(s) · @flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</p>
+                </div></div>
+            </article>
+        }
+        </div>
+    }
+}
