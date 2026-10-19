@@ -2,7 +2,161 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<html>
+
+<head>
+    <title>AuziGo</title>
+    <link rel="stylesheet" href="samplesite.css">
+    <link rel="icon" href="~/css/logo 2 new text.png" type="image/x-icon">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <ul>
+                <div>
+                    <li class="rightNav">
+                        <a href="#">Login</a>
+                    </li>
+                    <li class="rightNav">
+                        <a href="#">Holiday Destinations</a>
+                    </li>
+                </div>
+
+                <div class="logocontainer">
+                    <li class="logo">
+                        <a href="#" class="active">
+                            <img src="./css/logo 2 new text.png" alt="" height="80">
+                        </a>
+                    </li>
+                </div>
+
+                <div class="linkContainer">
+                    <li>
+                        <a href="#contact">Contact Us</a>
+                    </li>
+                    <li>
+                        <a href="#about">About Us</a>
+                    </li>
+                    <li>
+                        <a href="#mission">Our Mission</a>
+                    </li>
+                    <li>
+                        <a href="#careers">Careers</a>
+                    </li>
+                    <li>
+                        <a href="#help">Help</a>
+                    </li>
+                </div>
+            </ul>
+        </nav>
+
+        <h1>AuziGo</h1>
+        <div class="searchbar">
+            <form action="#" method="#">
+
+                <div class="dropdown">
+                    <button type="button" class="dropbtn">Travelers</button>
+                    <div class="dropdown-content">
+                        <div class="menutext">
+                            <p>Adults:<br><span>Min: 1 Max: 10</span></p>
+                            <input type="text" value="1" maxlength="2" />
+                        </div>
+                        <div class="menutext">
+                            <p>Children:<br><span>Min: 0 Max: 4</span></p>
+                            <input type="text" value="0" maxlength="2" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button type="button" class="dropbtn">Departure</button>
+                    <div class="dropdown-content">
+
+
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button type="button" class="dropbtn">Destination</button>
+                    <div class="dropdown-content">
+
+
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button type="button" class="dropbtn">Departure &amp; Return Date</button>
+                    <div class="dropdown-content">
+                        <label>Departure Date</label>
+                        <input type="date" />
+                        <br>
+                        <label>Return Date</label>
+                        <input type="date" />
+
+                    </div>
+                </div>
+                <input type="submit" value="Search" class="search">
+            </form>
+
+            <div class="filters">
+                <select>
+                    <option selected value="roundtrip">Roundtrip</option>
+                    <option value="oneway">One-way</option>
+                </select>
+                <select>
+                    <option selected value="airliner">Airliner</option>
+                    <option value="1">Airline #1</option>
+                    <option value="2">Airline #2</option>
+                    <option value="3">Airline #3</option>
+                    <option value="4">Airline #4</option>
+                    <option value="5">Airline #5</option>
+                </select>
+                <div class="budget">
+                    <label for="budget">Budget: </label>
+                    <p>$0 - $: <span id="demo"></span></p>
+                    <input type="range" min="0" max="5000" value="0" class="slider" id="myRange">
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+
+    <footer>
+        <p>&copy; 2026 AuziGo. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const dropdowns = document.querySelectorAll('.dropdown');
+
+        dropdowns.forEach(dropdown => {
+            const btn = dropdown.querySelector('.dropbtn');
+            const content = dropdown.querySelector('.dropdown-content');
+
+            btn.addEventListener('click', () => {
+                // close all the other dropdowns first
+                document.querySelectorAll('.dropdown-content.show').forEach(other => {
+                    if (other !== content) other.classList.remove('show');
+                });
+                content.classList.toggle('show');
+            });
+        });
+
+        // close everything when clicking outside a dropdown
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
+            }
+        });
+                var slider = document.getElementById("myRange");
+        var output = document.getElementById("demo");
+        output.innerHTML = slider.value;
+
+        slider.oninput = function() {
+          output.innerHTML = this.value;
+        }
+    </script>
+    </body>
+</html>
