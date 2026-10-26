@@ -1,0 +1,43 @@
+name: Auzigo CI
+
+on:
+  pull_request:
+    branches: [pre-project_completion]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Release build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the PR merge result
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Restore dependencies
+        run: dotnet restore PM_Travel-Service_Project.sln
+
+      - name: Build Release
+        run: dotnet build PM_Travel-Service_Project.sln --configuration Release --no-restore
+
+      - name: Run all .NET tests
+        run: dotnet test PM_Travel-Service_Project.sln --configuration Release --no-build --no-restore
+
+      - name: Run all JavaScript tests
+        run: node --test Auzigo.Tests/Browser/*.test.mjs
