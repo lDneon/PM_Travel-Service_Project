@@ -1,0 +1,12 @@
+* ============================================================
+   Auzigo - Phase 1 database
+   00 - Create the database
+   Target: Microsoft SQL Server 2019 or later (also Azure SQL / LocalDB)
+   ============================================================ */
+ 
+IF DB_ID(N'Auzigo') IS NULL
+BEGIN
+    CREATE DATABASE Auzigo;
+END
+GO
+ 

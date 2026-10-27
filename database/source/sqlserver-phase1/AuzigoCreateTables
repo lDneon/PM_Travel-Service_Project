@@ -1,0 +1,217 @@
+* ============================================================
+   Auzigo - Phase 1 database
+   01 - Create tables, keys and constraints
+   Target: Microsoft SQL Server 2019 or later (also Azure SQL / LocalDB)
+   ============================================================ */
+ 
+USE Auzigo;
+GO
+ 
+-- Drop in reverse dependency order so the script can be re-run from scratch.
+-- Note: this removes any data already in these tables.
+DROP TABLE IF EXISTS SavedSearch;
+DROP TABLE IF EXISTS PreferredAirline;
+DROP TABLE IF EXISTS UserPreference;
+DROP TABLE IF EXISTS AppUser;
+DROP TABLE IF EXISTS FlightChange;
+DROP TABLE IF EXISTS FlightPrice;
+DROP TABLE IF EXISTS FlightSegment;
+DROP TABLE IF EXISTS Flight;
+DROP TABLE IF EXISTS HolidayDate;
+DROP TABLE IF EXISTS HolidayDestination;
+DROP TABLE IF EXISTS AirportConnection;
+DROP TABLE IF EXISTS Airport;
+DROP TABLE IF EXISTS Airline;
+DROP TABLE IF EXISTS City;
+GO
+ 
+-- A city that has at least one airport or is a holiday destination. Holds both Australian origin cities and target U.S. cities.
+CREATE TABLE City (
+    CityID       INT           IDENTITY(1,1) NOT NULL,
+    CityName     NVARCHAR(100) NOT NULL,
+    StateRegion  NVARCHAR(50)  NOT NULL,
+    Country      NVARCHAR(60)  NOT NULL,
+    CONSTRAINT PK_City PRIMARY KEY (CityID),
+    CONSTRAINT UQ_City_Name UNIQUE (CityName, StateRegion, Country)
+);
+GO
+ 
+-- An airline that operates flights shown on the site.
+CREATE TABLE Airline (
+    AirlineID    INT           IDENTITY(1,1) NOT NULL,
+    IataCode     CHAR(2)       NOT NULL,
+    AirlineName  NVARCHAR(100) NOT NULL,
+    CONSTRAINT PK_Airline PRIMARY KEY (AirlineID),
+    CONSTRAINT UQ_Airline_IataCode UNIQUE (IataCode),
+    CONSTRAINT UQ_Airline_Name UNIQUE (AirlineName)
+);
+GO
+ 
+-- An airport. Each airport belongs to ONE city.
+CREATE TABLE Airport (
+    AirportID    INT           IDENTITY(1,1) NOT NULL,
+    IataCode     CHAR(3)       NOT NULL,
+    AirportName  NVARCHAR(120) NOT NULL,
+    CityID       INT           NOT NULL,
+    CONSTRAINT PK_Airport PRIMARY KEY (AirportID),
+    CONSTRAINT UQ_Airport_IataCode UNIQUE (IataCode),
+    CONSTRAINT FK_Airport_City FOREIGN KEY (CityID) REFERENCES City (CityID) ON DELETE NO ACTION
+);
+GO
+ 
+-- A route between an origin airport and a destination airport, with distance & flight duration. One row per direction.
+CREATE TABLE AirportConnection (
+    ConnectionID          INT IDENTITY(1,1) NOT NULL,
+    OriginAirportID       INT NOT NULL,
+    DestinationAirportID  INT NOT NULL,
+    DistanceKm            INT NOT NULL,
+    TypicalDurationMin    INT NOT NULL,
+    CONSTRAINT PK_AirportConnection PRIMARY KEY (ConnectionID),
+    CONSTRAINT UQ_AirportConnection_Route UNIQUE (OriginAirportID, DestinationAirportID),
+    CONSTRAINT CK_AirportConnection_Different CHECK (OriginAirportID <> DestinationAirportID),
+    CONSTRAINT CK_AirportConnection_Distance CHECK (DistanceKm > 0),
+    CONSTRAINT CK_AirportConnection_Duration CHECK (TypicalDurationMin > 0),
+    CONSTRAINT FK_AirportConnection_Origin FOREIGN KEY (OriginAirportID) REFERENCES Airport (AirportID) ON DELETE NO ACTION,
+    CONSTRAINT FK_AirportConnection_Destination FOREIGN KEY (DestinationAirportID) REFERENCES Airport (AirportID) ON DELETE NO ACTION
+);
+GO
+ 
+-- A city promoted as a HOLIDAY destination. Each destination is one city (1:1).
+CREATE TABLE HolidayDestination (
+    DestinationID  INT           IDENTITY(1,1) NOT NULL,
+    CityID         INT           NOT NULL,
+    Description    NVARCHAR(500) NULL,
+    PeakSeason     NVARCHAR(50)  NULL,
+    CONSTRAINT PK_HolidayDestination PRIMARY KEY (DestinationID),
+    CONSTRAINT UQ_HolidayDestination_City UNIQUE (CityID),
+    CONSTRAINT FK_HolidayDestination_City FOREIGN KEY (CityID) REFERENCES City (CityID) ON DELETE NO ACTION
+);
+GO
+ 
+-- A holiday season that pushes fare prices up $$$, in either Australia or the U.S.
+CREATE TABLE HolidayDate (
+    HolidayDateID  INT           IDENTITY(1,1) NOT NULL,
+    HolidayName    NVARCHAR(100) NOT NULL,
+    Region         NVARCHAR(10)  NOT NULL,
+    StartDate      DATE          NOT NULL,
+    EndDate        DATE          NOT NULL,
+    CONSTRAINT PK_HolidayDate PRIMARY KEY (HolidayDateID),
+    CONSTRAINT UQ_HolidayDate_NameStart UNIQUE (HolidayName, StartDate),
+    CONSTRAINT CK_HolidayDate_Region CHECK (Region IN ('US','AU')),
+    CONSTRAINT CK_HolidayDate_Range CHECK (EndDate >= StartDate)
+);
+GO
+ 
+-- Current Available Flights: an airline's flight # on a given date. Its legs are stored in FlightSegment.
+CREATE TABLE Flight (
+    FlightID      INT           IDENTITY(1,1) NOT NULL,
+    AirlineID     INT           NOT NULL,
+    FlightNumber  NVARCHAR(10)  NOT NULL,
+    FlightDate    DATE          NOT NULL,
+    ExternalRef   NVARCHAR(100) NULL,
+    CreatedAt     DATETIME2(0)  NOT NULL CONSTRAINT DF_Flight_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_Flight PRIMARY KEY (FlightID),
+    CONSTRAINT UQ_Flight_AirlineNumberDate UNIQUE (AirlineID, FlightNumber, FlightDate),
+    CONSTRAINT FK_Flight_Airline FOREIGN KEY (AirlineID) REFERENCES Airline (AirlineID) ON DELETE NO ACTION
+);
+GO
+ 
+-- One leg of a flight, from one airport to another. A nonstop flight has one segment, a connecting itinerary has several.
+CREATE TABLE FlightSegment (
+    SegmentID           INT          IDENTITY(1,1) NOT NULL,
+    FlightID            INT          NOT NULL,
+    SegmentOrder        TINYINT      NOT NULL,
+    DepartureAirportID  INT          NOT NULL,
+    ArrivalAirportID    INT          NOT NULL,
+    DepartureTime       DATETIME2(0) NOT NULL,
+    ArrivalTime         DATETIME2(0) NOT NULL,
+    CONSTRAINT PK_FlightSegment PRIMARY KEY (SegmentID),
+    CONSTRAINT UQ_FlightSegment_Order UNIQUE (FlightID, SegmentOrder),
+    CONSTRAINT CK_FlightSegment_Order CHECK (SegmentOrder >= 1),
+    CONSTRAINT CK_FlightSegment_Airports CHECK (DepartureAirportID <> ArrivalAirportID),
+    CONSTRAINT CK_FlightSegment_Times CHECK (ArrivalTime > DepartureTime),
+    CONSTRAINT FK_FlightSegment_Flight FOREIGN KEY (FlightID) REFERENCES Flight (FlightID) ON DELETE CASCADE,
+    CONSTRAINT FK_FlightSegment_Departure FOREIGN KEY (DepartureAirportID) REFERENCES Airport (AirportID) ON DELETE NO ACTION,
+    CONSTRAINT FK_FlightSegment_Arrival FOREIGN KEY (ArrivalAirportID) REFERENCES Airport (AirportID) ON DELETE NO ACTION
+);
+GO
+ 
+-- A price observed for a flight at a point in time. New observations are added as new rows so the price history is kept.
+CREATE TABLE FlightPrice (
+    PriceID        INT           IDENTITY(1,1) NOT NULL,
+    FlightID       INT           NOT NULL,
+    DestinationID  INT           NULL,
+    HolidayDateID  INT           NULL,
+    CabinClass     NVARCHAR(20)  NOT NULL CONSTRAINT DF_FlightPrice_CabinClass DEFAULT 'Economy',
+    PriceUsd       DECIMAL(10,2) NOT NULL,
+    CapturedAt     DATETIME2(0)  NOT NULL CONSTRAINT DF_FlightPrice_CapturedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_FlightPrice PRIMARY KEY (PriceID),
+    CONSTRAINT CK_FlightPrice_Cabin CHECK (CabinClass IN ('Economy','Premium Economy','Business','First')),
+    CONSTRAINT CK_FlightPrice_Amount CHECK (PriceUsd > 0),
+    CONSTRAINT FK_FlightPrice_Flight FOREIGN KEY (FlightID) REFERENCES Flight (FlightID) ON DELETE CASCADE,
+    CONSTRAINT FK_FlightPrice_Destination FOREIGN KEY (DestinationID) REFERENCES HolidayDestination (DestinationID) ON DELETE NO ACTION,
+    CONSTRAINT FK_FlightPrice_HolidayDate FOREIGN KEY (HolidayDateID) REFERENCES HolidayDate (HolidayDateID) ON DELETE SET NULL
+);
+GO
+ 
+-- A recorded change to a flight, such as a delay or reschedule, so the site can show what moved.
+CREATE TABLE FlightChange (
+    ChangeID    INT           IDENTITY(1,1) NOT NULL,
+    FlightID    INT           NOT NULL,
+    ChangeType  NVARCHAR(30)  NOT NULL,
+    OldValue    NVARCHAR(100) NULL,
+    NewValue    NVARCHAR(100) NULL,
+    ChangedAt   DATETIME2(0)  NOT NULL CONSTRAINT DF_FlightChange_ChangedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_FlightChange PRIMARY KEY (ChangeID),
+    CONSTRAINT CK_FlightChange_Type CHECK (ChangeType IN ('Delay','Cancellation','Reschedule','Aircraft Change')),
+    CONSTRAINT FK_FlightChange_Flight FOREIGN KEY (FlightID) REFERENCES Flight (FlightID) ON DELETE CASCADE
+);
+GO
+ 
+-- This was originally the USER table as listed on the ER diagram. 
+-- This was renamed to "AppUser" because the term user is reserved in SQL (shows registered users)
+CREATE TABLE AppUser (
+    UserID      INT           IDENTITY(1,1) NOT NULL,
+    FullName    NVARCHAR(100) NOT NULL,
+    Email       NVARCHAR(254) NOT NULL,
+    DateJoined  DATETIME2(0)  NOT NULL CONSTRAINT DF_AppUser_DateJoined DEFAULT SYSUTCDATETIME(),
+    IsActive    BIT           NOT NULL CONSTRAINT DF_AppUser_IsActive DEFAULT 1,
+    CONSTRAINT PK_AppUser PRIMARY KEY (UserID),
+    CONSTRAINT UQ_AppUser_Email UNIQUE (Email)
+);
+GO
+ 
+-- Default search settings for a user. A user has at most one row here.
+CREATE TABLE UserPreference (
+    PreferenceID   INT           IDENTITY(1,1) NOT NULL,
+    UserID         INT           NOT NULL,
+    MaxBudgetUsd   DECIMAL(10,2) NULL,
+    MaxStops       TINYINT       NULL,
+    FlexibleDates  BIT           NOT NULL CONSTRAINT DF_UserPreference_FlexibleDates DEFAULT 0,
+    CONSTRAINT PK_UserPreference PRIMARY KEY (PreferenceID),
+    CONSTRAINT UQ_UserPreference_User UNIQUE (UserID),
+    CONSTRAINT CK_UserPreference_Budget CHECK (MaxBudgetUsd IS NULL OR MaxBudgetUsd > 0),
+    CONSTRAINT CK_UserPreference_Stops CHECK (MaxStops IS NULL OR MaxStops <= 3),
+    CONSTRAINT FK_UserPreference_User FOREIGN KEY (UserID) REFERENCES AppUser (UserID) ON DELETE CASCADE
+);
+GO
+ 
+-- A search a user saved so they can come back to it.
+CREATE TABLE SavedSearch (
+    SearchID         INT           IDENTITY(1,1) NOT NULL,
+    UserID           INT           NOT NULL,
+    OriginAirportID  INT           NOT NULL,
+    DestinationID    INT           NOT NULL,
+    DepartureDate    DATE          NOT NULL,
+    ReturnDate       DATE          NULL,
+    MaxPriceUsd      DECIMAL(10,2) NULL,
+    SavedAt          DATETIME2(0)  NOT NULL CONSTRAINT DF_SavedSearch_SavedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_SavedSearch PRIMARY KEY (SearchID),
+    CONSTRAINT CK_SavedSearch_Dates CHECK (ReturnDate IS NULL OR ReturnDate >= DepartureDate),
+    CONSTRAINT CK_SavedSearch_Price CHECK (MaxPriceUsd IS NULL OR MaxPriceUsd > 0),
+    CONSTRAINT FK_SavedSearch_User FOREIGN KEY (UserID) REFERENCES AppUser (UserID) ON DELETE CASCADE,
+    CONSTRAINT FK_SavedSearch_Origin FOREIGN KEY (OriginAirportID) REFERENCES Airport (AirportID) ON DELETE NO ACTION,
+    CONSTRAINT FK_SavedSearch_Destination FOREIGN KEY (DestinationID) REFERENCES HolidayDestination (DestinationID) ON DELETE NO ACTION
+);
+GO
+ 

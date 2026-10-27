@@ -1,0 +1,198 @@
+AUZIGO — SQLITE MIGRATION PLAN
+Finalized for approval — October 26, 2026
+
+This copy was recreated from the accepted decisions and source-review findings
+in the project conversation. It is not a new live repository or database audit.
+Implementation remains paused pending authorization.
+
+1. PURPOSE AND BOUNDARIES
+
+Convert the DBA's SQL Server Phase I deliverables to SQLite while preserving
+the documented logical design and valid source data. Preserve original files.
+Do not execute destructive source scripts against retained databases.
+No application/provider implementation, authentication, roundtrip execution,
+surcharge, invented ratings, commit, push, or merge is authorized by this plan.
+The existing IHolidayRecommendationProvider remains the future integration boundary.
+
+2. ACCEPTED DECISIONS
+
+Preserve these 14 tables:
+City, Airport, AirportConnection, Airline, Flight, FlightSegment, FlightChange,
+FlightPrice, HolidayDate, HolidayDestination, AppUser, SavedSearch,
+UserPreference, PreferredAirline.
+
+Restore PreferredAirline using the documented model:
+- Non-null PreferenceID and AirlineID.
+- Composite primary key (PreferenceID, AirlineID).
+- PreferenceID references UserPreference with ON DELETE CASCADE.
+- AirlineID references Airline with ON DELETE NO ACTION.
+The missing original DDL does not block this documented restoration.
+
+Create SQLite-native constraint tests from the documented constraints and
+accepted changes. Do not require the missing SQL Server test file or target
+an arbitrary number of tests.
+
+Correct malformed opening comments in converted copies. Preserve originals.
+
+Allow UserPreference.MaxStops to be NULL or an integer from 0 through 4.
+NULL means no preference. Keep the existing API limit unchanged.
+
+Store PriceUsd, MaxBudgetUsd and MaxPriceUsd as exact integer USD cents.
+Preserve nullable budgets and the original positive DECIMAL(10,2) range:
+1 through 9,999,999,999 cents. Use decimal arithmetic for conversion.
+Reject/report fractional-cent or out-of-range input; do not silently round.
+Proposed physical column names for approval: PriceUsdCents, MaxBudgetUsdCents,
+and MaxPriceUsdCents. Document the mapping; API amounts remain decimal USD.
+Do not introduce floating-point fares, traveler multiplication or surcharges.
+
+Select the current fare for each (FlightID, CabinClass) deterministically:
+CapturedAt DESC, FlightPriceID DESC; select the first record.
+Historical minima are not current fares. Preserve all price observations.
+Naming clarification: the delivered primary key is PriceID, not FlightPriceID.
+Pending confirmation, preserve physical PriceID and explicitly alias/map it to
+the requested FlightPriceID tie-breaker. Do not silently rename the schema.
+Apply budget filtering after current-fare selection so older cheap fares cannot
+replace newer over-budget fares. Cabin eligibility remains to be clarified.
+
+Preserve valid seed data. Record discrepancies instead of inventing replacement
+rows, return flights, bridge memberships, prices, or ratings. Preserve disputed
+holiday tags as flagged source fixtures, not approved eligibility rules.
+
+Review index coverage based on constraints and queries. Do not add indexes
+solely to match the documented count of 15.
+
+3. SOURCE-REVIEW FINDINGS
+
+Package: /Users/julianflorez/Downloads/Auzigo DB Phase I/
+Reviewed previously: DOCX documentation, logical ER PNG, AuzigoCreate,
+AuzigoCreateTables, CreateIndexes.sql, SampleDataTest.sql, TestQueries.sql.
+The Word lock file is not a deliverable. No supplied SQL was executed.
+
+- DDL creates 13 tables; PreferredAirline is documented but omitted.
+  TestQueries.sql Q7 references the missing table.
+- The documented 05_constraint_tests.sql is absent.
+- AuzigoCreate and AuzigoCreateTables begin with '*' instead of '/*'.
+- 14 explicit indexes are supplied, versus 15 documented.
+- Seed script has 84 INSERT statements, versus 90 documented. No bridge seeds.
+  Statement counts are not proof of executed row counts.
+- Persisted maximum stops is 3; approved migration changes it to 4.
+- Q3 reports historical minimum fares; Q5 lacks a deterministic timestamp tie-breaker.
+- DL41 departs Nov 22 before its tagged Thanksgiving period Nov 26–29.
+  UA840 departs Mar 24 before its tagged Easter period Mar 26–29.
+- UA840's newest Economy fare is 1340 with NULL destination/holiday tags;
+  its older tagged fare is 1325. Do not substitute the older tagged fare.
+- No destination rating/review-count fields exist.
+- Six outbound itineraries have eight segments; no return itineraries are seeded.
+- CRUD examples mutate data and display results rather than assert outcomes.
+  Cascade checks need identity-specific assertions, not global counts/budget matches.
+- Cross-segment continuity is not enforced. FlightChange logs do not themselves
+  update flight schedules. Do not invent constraints or apply logs silently.
+
+Static seed INSERT inventory:
+City 10; Airline 5; Airport 10; AirportConnection 9; HolidayDestination 6;
+HolidayDate 5; Flight 6; FlightSegment 8; FlightPrice 11; FlightChange 3;
+AppUser 4; UserPreference 3; SavedSearch 4. Total: 84.
+Validate actual row counts and that lookup-based inserts resolve exactly one row.
+
+4. CONVERSION DESIGN
+
+Remove SQL Server GO/USE and database-creation wrappers. Initialize an explicitly
+selected SQLite file. Separate disposable resets from persistent migration.
+
+Preserve IDs, relationships, nullability, defaults and constraint intent.
+Use INTEGER PRIMARY KEY for surrogate IDs after resolving identity-reuse and
+source INT range requirements. Preserve the bridge composite key.
+
+Represent BIT as constrained integer 0/1; SegmentOrder as integer 1–255;
+MaxStops as nullable integer 0–4. Preserve length and domain restrictions.
+Confirm source collation and case/Unicode uniqueness semantics. Evaluate STRICT
+table compatibility without assuming ordinary affinity enforces all domains.
+
+The DBA document defines timestamps as UTC, precision DATETIME2(0).
+Use canonical UTC text to second precision, validated ISO date-only values,
+explicit .NET UTC mapping and equivalent defaults. Test ordering and round trips.
+
+Enable and verify foreign_keys for every connection before transactions.
+Preserve CASCADE, NO ACTION and SET NULL rules.
+
+Retain the filtered unique ExternalRef index as a partial unique index.
+Translate the two SQL Server INCLUDE indexes using supported SQLite coverage.
+Evaluate current-fare coverage on flight, cabin, descending capture time and
+price-row ID. Record query-plan evidence and a reason for each index change.
+
+Keep the existing CTE/ROW_NUMBER approach for current fares with deterministic
+ordering. Do not filter historical rows by tags or budget before ranking in a
+way that resurrects an obsolete fare.
+
+5. IMPLEMENTATION SEQUENCE — AFTER AUTHORIZATION
+
+1. Freeze original-file checksums and prepare object/column mappings and a
+   discrepancy ledger. Record deliberate restorations and physical changes.
+2. Create separate SQLite schema, index, seed and constraint-test scripts in
+   dependency order. Define transactions, rollback and rerun behavior.
+3. Load valid supplied seeds into a disposable database. Reconcile IDs, counts,
+   exact cents, UTC values and relationships. Report invalid/ambiguous rows;
+   do not silently correct or discard them. Synthetic fixtures belong only in
+   isolated tests, never in migrated sample data.
+4. Execute the acceptance suite. Compare SQL Server results only if a source
+   instance is available and execution is authorized; otherwise disclose that gap.
+5. Obtain DBA logical-equivalence review and Senior Cheese correctness review.
+6. Implement the database provider only in a separately authorized increment,
+   after required business clarification. Preserve safe errors, cancellation,
+   request-scoped UTC validation and unavailable-versus-empty behavior.
+7. Run Release build, all .NET/JavaScript tests and CI for integration changes.
+   Include malformed-provider-record tests before exposing database-backed cards.
+
+6. ACCEPTANCE TESTS
+
+- Exactly 14 documented tables and expected keys, columns and relationships.
+- Bridge duplicate, NULL and orphan rejection; cascade and restricted deletion.
+- Exact money conversion, nullable budgets, boundaries, invalid types, overflow,
+  nonpositive values and fractional-cent rejection.
+- MaxStops NULL/0/4 accepted; negative/5/fractional values rejected.
+- Existing uniqueness, NOT NULL, domain, date-range, airport-difference and
+  segment-time constraints, with both positive and negative cases.
+- Newest fare wins; equal CapturedAt selects highest price-row ID; cabins and
+  flights remain separate; older cheap/tagged rows never replace current rows.
+- UTC/date defaults, ordering, round-trip fidelity and agreed collation behavior.
+- Identity-specific tests for every CASCADE/NO ACTION/SET NULL path.
+- PRAGMA foreign_key_check and integrity_check pass; seed ledger reconciles.
+- Representative index plans reviewed without imposing an arbitrary index count.
+- Isolated mutations and clear nonzero failure exit codes; rollback/rerun checks.
+
+7. QUESTIONS FOR LOVEMICA
+
+1. What determines holiday eligibility: date containment, proximity window,
+   explicit tags, or another rule? Which region applies, and how do overlapping
+   Australian and US holidays behave?
+2. May an untagged current fare qualify through its itinerary and travel date,
+   or must it be excluded? The older tagged fare will not replace it.
+3. What is the authoritative ratings source, scale, refresh policy, review-count
+   meaning and unrated behavior? Does highest reviewed mean average rating or count?
+4. Which cabins should recommendations expose without a cabin input? Are
+   FlightChange records informational or authoritative schedule changes?
+
+8. QUESTIONS FOR THE DBA
+
+5. Does FlightPriceID mean the delivered PriceID? Retain and alias it, or explicitly
+   rename it? Confirm proposed *UsdCents names and source-to-target units.
+6. Which collation and identity non-reuse semantics must SQLite preserve?
+   Supply genuine missing bridge seeds, index rationale or original constraint
+   tests if available. Their absence does not justify fabricated replacements.
+
+9. APPROVAL STATUS
+
+The 14-table restoration, new constraint tests, comment repairs, maximum-stop
+alignment, integer cents, deterministic current fares, valid-seed preservation,
+and coverage-based index review are settled planning decisions.
+Holiday eligibility and destination ratings remain unresolved. Confirm price-key
+naming and physical mappings before dependent implementation.
+
+Ready for plan approval. No implementation or integration action is authorized.
+
+Technical references retained from the source review:
+https://www.sqlite.org/datatype3.html
+https://www.sqlite.org/foreignkeys.html
+https://www.sqlite.org/partialindex.html
+https://www.sqlite.org/windowfunctions.html
+https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/types
