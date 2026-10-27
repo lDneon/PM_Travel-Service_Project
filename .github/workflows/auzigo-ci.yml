@@ -41,3 +41,25 @@ jobs:
 
       - name: Run all JavaScript tests
         run: node --test Auzigo.Tests/Browser/*.test.mjs
+
+      - name: Set up Python for SQLite foundation tests
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Verify SQLite supports STRICT tables
+        run: |
+          python - <<'PYTHON'
+          import sqlite3
+          print(f"SQLite runtime: {sqlite3.sqlite_version}")
+          if sqlite3.sqlite_version_info < (3, 37, 0):
+              raise SystemExit("SQLite 3.37.0 or later is required")
+          with sqlite3.connect(":memory:") as connection:
+              connection.execute("CREATE TABLE strict_probe (value INTEGER) STRICT")
+          PYTHON
+
+      - name: Verify DBA sources and converted seed
+        run: python database/sqlite/foundation.py --check-seed
+
+      - name: Run SQLite foundation tests
+        run: python -m unittest discover -s database/sqlite/tests -v
