@@ -6,4 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="[10.0.10]" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="[3.0.5]" />
+    <PackageReference Include="SQLite" Version="[3.53.4]" />
+    <InternalsVisibleTo Include="Auzigo.Tests" />
+    <EmbeddedResource Include="../database/sqlite/01_schema.sql" LogicalName="Auzigo.Sqlite.Schema.sql" />
+    <EmbeddedResource Include="../database/sqlite/02_indexes.sql" LogicalName="Auzigo.Sqlite.Indexes.sql" />
+  </ItemGroup>
+
 </Project>
