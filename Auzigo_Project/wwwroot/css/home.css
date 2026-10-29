@@ -1,31 +1,222 @@
 /* Homepage-only design: retain Brent's blue navigation, photo hero and rounded panels. */
-.home-page { margin-bottom: 0; }
-.home-page .footer { position: static; line-height: 1.6; padding: 24px 0; background: #cacaca; white-space: normal; }
-.auzigo-home { font-family: Lato, Arial, sans-serif; color: #202b36; }
-.auzigo-home .home-nav { background: #2386db; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px max(20px, calc((100% - 1200px) / 2)); }
-.auzigo-home .home-nav img { object-fit: contain; }
-.auzigo-home .home-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.auzigo-home .home-links a { color: #fff; font-size: 1.1rem; font-weight: 600; text-underline-offset: 4px; padding: 8px; background: #1765a8; border-radius: 8px; }
-.auzigo-home .home-links a:hover { background: #144f80; }
-.auzigo-home .home-hero { background: linear-gradient(#12304c66, #12304ccc), url('https://images.pexels.com/photos/10140032/pexels-photo-10140032.jpeg') center / cover; padding: 50px 24px; min-height: 550px; }
-.auzigo-home h1 { color: white; font-size: clamp(2.5rem, 6vw, 3.2rem); text-align: center; text-decoration: underline; margin: 12px 0; }
-.auzigo-home .hero-intro { color: white; text-align: center; margin-bottom: 40px; }
-.auzigo-home .searchbar { background: #e9e9e9; border: 1px solid #d9d9d9; border-radius: 15px; padding: 24px; max-width: 1200px; margin: 24px auto; scroll-margin-top: 16px; }
-.auzigo-home h2 { font-size: 1.5rem; }
-.auzigo-home form { background: white; border: 1px solid #d9d9d9; border-radius: 30px; padding: 24px; }
-.auzigo-home .search-fields, .auzigo-home .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; margin-bottom: 20px; }
-.auzigo-home .field { display: flex; flex-direction: column; min-width: 0; gap: 6px; }
-.auzigo-home label, .auzigo-home summary { font-weight: 600; }
-.auzigo-home input, .auzigo-home select { width: 100%; min-width: 0; min-height: 44px; color: #202b36; background: #fff; border: 1px solid #697785; border-radius: 8px; padding: 8px; font: inherit; }
-.auzigo-home input::placeholder { color: #596673; opacity: 1; }
-.auzigo-home summary { cursor: pointer; min-height: 44px; padding: 10px; border: 1px solid #697785; border-radius: 8px; }
-.auzigo-home .traveler-fields { display: grid; gap: 12px; margin-top: 12px; }
-.auzigo-home .search { background: #4dcdff; color: #123346; font-weight: 700; border: 2px solid #17678a; border-radius: 30px; padding: 12px 24px; min-height: 44px; }
-.auzigo-home .search:hover { background: #8cdeff; }
-.auzigo-home .search:disabled { opacity: .65; cursor: not-allowed; }
-.auzigo-home :focus-visible { outline: 3px solid #092e63; outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
-.auzigo-home .search-status { margin: 16px 0 0; overflow-wrap: anywhere; }
-.auzigo-home .recommendation { padding: 16px; margin-top: 16px; background: #fff; border-radius: 12px; overflow-wrap: anywhere; }
+.home-page{
+    margin-bottom: 0;
+
+}
+.home-page .footer { 
+    position: static; 
+    line-height: 1.6; 
+    padding: 24px 0; 
+    background: #cacaca; 
+    white-space: normal; 
+
+}
+.auzigo-home { 
+    font-family: Lato, Arial, sans-serif; 
+    color: #202b36; 
+
+}
+.auzigo-home .home-nav { 
+    background: #2386db; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 24px; 
+    padding: 12px max(20px, calc((100% - 1200px) / 2)); 
+
+}
+.auzigo-home .home-nav img { 
+    object-fit: contain; 
+
+}
+.auzigo-home .home-links { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 12px 24px; 
+
+}
+.auzigo-home .home-links a { 
+    color: #fff; 
+    font-size: 1.1rem; 
+    font-weight: 300; 
+    text-decoration:none;
+    padding: 8px; 
+    border-radius: 8px; 
+
+}
+.auzigo-home .home-links a:hover { 
+    background: #144f80; 
+    transition: 0.3s ease-in-out;
+
+}
+.auzigo-home .home-hero {
+    background: linear-gradient(#12304c66, #12304ccc), url('https://images.pexels.com/photos/10140032/pexels-photo-10140032.jpeg') center / cover; 
+    padding: 50px 24px; 
+    min-height: 550px; 
+
+}
+.auzigo-home h1 { 
+    color: white; 
+    font-size: clamp(2.5rem, 6vw, 3.2rem); 
+    text-align: center; 
+    text-decoration: underline; 
+    margin: 12px 0; 
+
+}
+.auzigo-home .hero-intro { 
+    color: white; 
+    text-align: center; 
+    margin-bottom: 40px; 
+
+}
+.auzigo-home .searchbar { 
+    background: #e9e9e9; 
+    border: 1px solid #d9d9d9; 
+    border-radius: 15px; 
+    padding: 24px; 
+    max-width: 1200px; 
+    margin: 24px auto; 
+    scroll-margin-top: 16px; 
+
+}
+.auzigo-home h2 { 
+    font-size: 1.5rem; 
+
+}
+.auzigo-home form { 
+    padding: 24px; 
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+.auzigo-home form .search-wrapper {
+    display: flex;
+    align-items: center; 
+    justify-content: center;
+    background: white;
+    border: 1px solid #d9d9d9;
+    border-radius: 30px;
+
+
+}
+.auzigo-home .search-fields, .auzigo-home .filters { 
+
+}
+
+.auzigo-home .field { 
+    display: flex; 
+    flex-direction: column; 
+    min-width: 0; gap: 6px; 
+    padding:10px;
+}
+.auzigo-home .search-fields .field input, .auzigo-home .filters .field input, .auzigo-home .filters .field select {
+    border: none;
+    border-right: 1px solid #dcdcdc;
+    border-radius: 0px;
+    margin: 5px;
+
+}
+.auzigo-home .search-fields .field input:hover, .auzigo-home .filters .field input:hover, .auzigo-home .filters .field select:hover{
+    background-color: #00000019;
+    border-radius: 30px;
+    transition: 0.3s ease-in-out;
+}
+.auzigo-home .search-fields .field:focus{
+    border:none;
+}
+.auzigo-home .search-fields{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.auzigo-home .filters{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.auzigo-home .filters .field input, .auzigo-home .filters .field select{
+    background-color:transparent;
+    border-right:none;
+}
+.auzigo-home label, .auzigo-home summary { 
+    font-weight: 600; 
+
+}
+.auzigo-home input, .auzigo-home select { 
+    width: 100%; 
+    min-width: 0; 
+    min-height: 44px; 
+    color: #202b36; 
+    background: #fff; 
+    border: 1px solid #697785; 
+    border-radius: 8px; 
+    padding: 8px; 
+    font: inherit; 
+
+}
+.auzigo-home input::placeholder { 
+    color: #596673; 
+    opacity: 1; 
+
+}
+.auzigo-home summary{
+    cursor: pointer;
+    min-height: 44px;
+    padding: 10px;
+    width: 250px;
+    border-right: 1px solid #dcdcdc;
+    caret-color: #000000;
+
+}
+
+.auzigo-home summary:hover {
+    background-color: #00000019;
+    border-radius: 30px;
+    transition: 0.3s ease-in-out;
+
+}
+.auzigo-home .traveler-fields { 
+    display: grid; 
+    gap: 12px; 
+    margin-top: 12px; 
+
+}
+.auzigo-home .search { 
+    background: #4dcdff; 
+    color: #123346; 
+    font-weight: 700; 
+    border:none;
+    border-radius: 30px; 
+    padding: 12px 24px; 
+    min-height: 44px; 
+    margin:10px;
+}
+.auzigo-home .search:hover { 
+    background: #8cdeff; 
+
+}
+.auzigo-home .search:disabled { 
+    opacity: .65; 
+    cursor: not-allowed; 
+
+}
+.auzigo-home :focus-visible { 
+    outline: none;
+}
+.auzigo-home .search-status { 
+    margin: 16px 0 0; 
+    overflow-wrap: anywhere; 
+
+}
+.auzigo-home .recommendation { 
+    padding: 16px; 
+    margin-top: 16px; 
+    background: #fff; 
+    border-radius: 12px; 
+    overflow-wrap: anywhere; 
+
+}
 @media (max-width: 1000px) {
     .auzigo-home .search-fields, .auzigo-home .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
