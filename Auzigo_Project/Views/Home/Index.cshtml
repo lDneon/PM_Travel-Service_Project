@@ -56,20 +56,38 @@
                     </details>
                     <!--search_fields-->
                     <div class="search-fields">
-                        <div class="field">
-                            <!--<label for="@(prefix)-departure">Departure airport code</label>-->
-                            <input id="@(prefix)-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
-                        </div>
-                        <div class="field">
-                            <!--<label for="@(prefix)-destination">Destination airport code @(holiday ? "(optional)" : "")</label>-->
-                            <input id="@(prefix)-destination" name="DestinationAirport" required="@(!holiday)" pattern="[A-Za-z]{3}" maxlength="3" placeholder="@(holiday ? "Any destination" : "e.g. LAX")" autocomplete="off" />
-                        </div>
-                        <div class="field">
-                            <!--<label for="@(prefix)-date">Departure date (UTC)</label>-->
-                            <input id="@(prefix)-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
-                        </div>
+                            <div class="dropdown">
+                                <button type="button" class="dropbtn">Departure Airport</button>
+                                <div class="dropdown-content">
+                                    <div class="field">
+                                        <label for="@(prefix)-departure">Departure airport code</label>
+                                        <input id="@(prefix)-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <button type="button" class="dropbtn">Destination Airport</button>
+                                <div class="dropdown-content">
+                                    <div class="field">
+                                        <label for="@(prefix)-destination">Destination airport code @(holiday ? "(optional)" : "")</label>
+                                        <input id="@(prefix)-destination" name="DestinationAirport" required="@(!holiday)" pattern="[A-Za-z]{3}" maxlength="3" placeholder="@(holiday ? "Any destination" : "e.g. LAX")" autocomplete="off" />
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="dropdown">
+                                <button type="button" class="dropbtn">Departure Date</button>
+                                <div class="dropdown-content">
+                                    <div class="field">
+                                        <label for="@(prefix)-date">Departure date (UTC)</label>
+                                        <input id="@(prefix)-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
+                                    </div>
+                                </div>
+                            </div>
+                        
                     </div>
                         <button class="search" type="submit" disabled="@holiday">@(holiday ? "Find holiday destinations" : "Search")</button>
+                        
                 </div>
                     <!--Filters-->
                     <div class="filters">
@@ -109,7 +127,31 @@
             </section>
         }
     </section>
+    <script>
+            const dropdowns = document.querySelectorAll('.dropdown');
+
+            dropdowns.forEach(dropdown => {
+                const btn = dropdown.querySelector('.dropbtn');
+                const content = dropdown.querySelector('.dropdown-content');
+
+                btn.addEventListener('click', () => {
+                    // close all the other dropdowns first
+                    document.querySelectorAll('.dropdown-content.show').forEach(other => {
+                        if (other !== content) other.classList.remove('show');
+                    });
+                    content.classList.toggle('show');
+                });
+            });
+
+            // close everything when clicking outside a dropdown
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.dropdown')) {
+                    document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
+                }
+            });
+    </script>
 </div>
 @section Scripts {
     <script type="module" src="~/js/home.js" asp-append-version="true"></script>
 }
+
