@@ -1,0 +1,35 @@
+﻿﻿@{
+    ViewData["Title"] = "SignUp";
+    Layout = null;
+}
+
+
+<html>
+<head>
+    <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
+
+    <div class="logocontainer">
+        <a asp-controller="Home" asp-action="Index">
+            <img src="~/css/logo 2 new text.png" alt="" height="80">
+        </a>
+    </div>
+
+    <form method="" action="" class="login">
+        <h1>SignUp</h1>
+        <div class="inputFields">
+            <label>Username</label>
+            <input type="text" placeholder="Username" name="username" class="input" required />
+            <br>
+            <label>Password</label>
+            <input type="password" placeholder="Password" name="password" class="input" required />
+
+            <input type="submit" name="submit" class="submit" />
+
+        </div>
+    </form>
+
+</body>
+
+</html>

@@ -1,5 +1,41 @@
+
 @{
     ViewData["Title"] = "Login";
+    Layout = null;
 }
-<h1>Login</h1>
-<p>Placeholder only. Authentication is not implemented.</p>
+
+
+<html>
+    <head>
+        <link rel="stylesheet" href="/css/login.css" />
+    </head>
+    <body>
+
+        
+    <div class="logocontainer">
+        <a asp-controller="Home" asp-action="Index">
+                <img src="~/css/logo 2 new text.png" alt="" height="80">
+         </a>
+    </div>
+        
+    <form method="" action="" class="login">
+        <h1>Login</h1>
+        <div class="inputFields">
+            <label>Username</label>
+            <input type="text" placeholder="Username" name="username" class="input" required/>
+            <br>
+            <label>Password</label>
+            <input type="password" placeholder="Password" name="password" class="input" required />
+            <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Forgot Password?</a>
+            <input type="submit" name="submit" class="submit" />
+            <div class="signup">
+                <p>Don't already have account? </p>
+                <a asp-controller="Account" asp-action="SignUp">SignUp</a>
+            </div>
+            
+        </div>
+    </form>
+
+    </body>
+    
+</html>

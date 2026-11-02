@@ -6,4 +6,7 @@ public class AccountController : Controller
 {
     [HttpGet]
     public IActionResult Login() => View();
+    public IActionResult SignUp() => View();
+    public IActionResult ForgotPassword() => View();
+
 }
