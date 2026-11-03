@@ -10,6 +10,10 @@ public class HomeController : Controller
     {
         return View();
     }
+    public IActionResult HolidayDestination()
+    {
+        return View("~/Views/HolidayDestinations/HolidayDestination.cshtml");
+    }
 
     public IActionResult Privacy()
     {

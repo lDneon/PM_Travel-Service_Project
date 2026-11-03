@@ -1,0 +1,136 @@
+﻿@inject Auzigo.Services.RequestUtcDate RequestDate
+@{
+    ViewData["Title"] = "Holiday destinations";
+    ViewData["HomePage"] = true;
+    var today = RequestDate.Today.ToString("yyyy-MM-dd");
+    var lastDate = RequestDate.Today.AddDays(365).ToString("yyyy-MM-dd");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+<!--Top Nav Bar-->
+<div class="auzigo-home">
+    <nav class="home-nav" aria-label="Main navigation">
+        <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
+            <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
+        </a>
+        <div class="home-links">
+            <a asp-controller="Home" asp-action="Index">Flights</a>
+            <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
+            <a asp-controller="Account" asp-action="Login">Login</a>
+        </div>
+    </nav>
+    <!--Body content-->
+    <section class="home-hero" aria-labelledby="home-title">
+        <h1 id="home-title">AuziGo</h1>
+        <p class="hero-intro">Find your next journey from Australia to the United States.</p>
+
+        <section class="searchbar" id="holidays" aria-labelledby="holiday-title">
+            <h2 id="holiday-title">Holiday destinations</h2>
+            <p id="holiday-help">Destination is optional. Holiday recommendations are currently unavailable while the data provider is being connected.</p>
+            <form id="holiday-form" action="@Url.Content("~/api/holiday-recommendations")" method="get" aria-describedby="holiday-help" data-search-kind="holiday">
+                <!--Traveler box-->
+                <div class="search-wrapper">
+                    <details class="travelers">
+                        <summary>Travelers</summary>
+                        <div class="traveler-fields">
+                            <div class="field">
+                                <label for="holiday-adults">Adults (1–4)</label>
+                                <input id="holiday-adults" name="AdultCount" type="number" min="1" max="4" value="1" required />
+                            </div>
+                            <div class="field">
+                                <label for="holiday-children">Children (0–4)</label>
+                                <input id="holiday-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
+                            </div>
+                        </div>
+                    </details>
+                    <!--search_fields-->
+                    <div class="search-fields">
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Departure Airport</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="holiday-departure">Departure airport code</label>
+                                    <input id="holiday-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Destination Airport</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="holiday-destination">Destination airport code (optional)</label>
+                                    <input id="holiday-destination" name="DestinationAirport" pattern="[A-Za-z]{3}" maxlength="3" placeholder="Any destination" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Departure Date</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="holiday-date">Departure date (UTC)</label>
+                                    <input id="holiday-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="search" type="submit" disabled>Find holiday destinations</button>
+                </div>
+                <!--Filters-->
+                <div class="filters">
+                    <div class="field">
+                        <select id="holiday-trip" name="TripType">
+                            <option value="OneWay">One-way</option>
+                            <option value="Roundtrip" disabled>Roundtrip — coming soon</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <input id="holiday-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
+                    </div>
+                    <div class="field">
+                        <input id="holiday-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
+                    </div>
+                    <div class="field">
+                        <select id="holiday-stops" name="MaximumStops">
+                            <option value="">Stops</option>
+                            @for (var stops = 0; stops <= 4; stops++)
+                            {
+                                <option value="@stops">@stops</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </form>
+            <noscript><p>Enable JavaScript to check holiday recommendations and see service availability messages.</p></noscript>
+            <div id="holiday-results"></div>
+        </section>
+    </section>
+    <script>
+            const dropdowns = document.querySelectorAll('.dropdown');
+
+            dropdowns.forEach(dropdown => {
+                const btn = dropdown.querySelector('.dropbtn');
+                const content = dropdown.querySelector('.dropdown-content');
+
+                btn.addEventListener('click', () => {
+                    // close all the other dropdowns first
+                    document.querySelectorAll('.dropdown-content.show').forEach(other => {
+                        if (other !== content) other.classList.remove('show');
+                    });
+                    content.classList.toggle('show');
+                });
+            });
+
+            // close everything when clicking outside a dropdown
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.dropdown')) {
+                    document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
+                }
+            });
+    </script>
+</div>
+@section Scripts {
+    <script type="module" src="~/js/home.js" asp-append-version="true"></script>
+}

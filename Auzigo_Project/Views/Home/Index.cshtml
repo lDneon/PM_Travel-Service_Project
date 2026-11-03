@@ -15,9 +15,8 @@
             <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
         </a>
         <div class="home-links">
-            <a href="#flight-search">Flights</a>
-            <a href="#holidays">Holiday destinations</a>
-            <!--<a asp-controller="Home" asp-action="Privacy">Privacy</a>-->
+            <a asp-controller="Home" asp-action="Index">Flights</a>
+            <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
             <a asp-controller="Account" asp-action="Login">Login</a>
         </div>
     </nav>
@@ -27,105 +26,90 @@
         <h1 id="home-title">AuziGo</h1>
         <!--Home paragraph below-->
         <p class="hero-intro">Find your next journey from Australia to the United States.</p>
-        @foreach (var holiday in new[] { false, true })
-        {
-            var prefix = holiday ? "holiday" : "flight";
-            <!--Home page card for flight searching-->
-            <section class="searchbar" id="@(holiday ? "holidays" : "flight-search")" aria-labelledby="@(prefix)-title">
-                <!--subheadings-->
-                <h2 id="@(prefix)-title">@(holiday ? "Holiday destinations" : "Find a flight")</h2>
-                <p id="@(prefix)-help">@(holiday
-                    ? "Destination is optional. Holiday recommendations are currently unavailable while the data provider is being connected."
-                    : "Search fictional sample flights. No live availability or booking; sample flights cover UTC today and tomorrow.")</p>
-                <!--whole form-->
-                <form id="@(prefix)-form" action="@(holiday ? Url.Content("~/api/holiday-recommendations") : Url.Action("Search", "Flights"))" method="get" aria-describedby="@(prefix)-help" data-search-kind="@prefix">
-                    <!--Traveler box-->
+
+        <!--Home page card for flight searching-->
+        <section class="searchbar" id="flight-search" aria-labelledby="flight-title">
+            <!--subheadings-->
+            <h2 id="flight-title">Find a flight</h2>
+            <p id="flight-help">Search fictional sample flights. No live availability or booking; sample flights cover UTC today and tomorrow.</p>
+            <!--whole form-->
+            <form id="flight-form" action="@Url.Action("Search", "Flights")" method="get" aria-describedby="flight-help" data-search-kind="flight">
+                <!--Traveler box-->
                 <div class="search-wrapper">
                     <details class="travelers">
                         <summary>Travelers</summary>
                         <div class="traveler-fields">
                             <div class="field">
-                                <label for="@(prefix)-adults">Adults (1–@(holiday ? 4 : 10))</label>
-                                <input id="@(prefix)-adults" name="AdultCount" type="number" min="1" max="@(holiday ? 4 : 10)" value="1" required />
+                                <label for="flight-adults">Adults (1–10)</label>
+                                <input id="flight-adults" name="AdultCount" type="number" min="1" max="10" value="1" required />
                             </div>
                             <div class="field">
-                                <label for="@(prefix)-children">Children (0–4)</label>
-                                <input id="@(prefix)-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
+                                <label for="flight-children">Children (0–4)</label>
+                                <input id="flight-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
                             </div>
                         </div>
                     </details>
                     <!--search_fields-->
                     <div class="search-fields">
-                            <div class="dropdown">
-                                <button type="button" class="dropbtn">Departure Airport</button>
-                                <div class="dropdown-content">
-                                    <div class="field">
-                                        <label for="@(prefix)-departure">Departure airport code</label>
-                                        <input id="@(prefix)-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
-                                    </div>
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Departure Airport</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="flight-departure">Departure airport code</label>
+                                    <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
                                 </div>
                             </div>
-                            <div class="dropdown">
-                                <button type="button" class="dropbtn">Destination Airport</button>
-                                <div class="dropdown-content">
-                                    <div class="field">
-                                        <label for="@(prefix)-destination">Destination airport code @(holiday ? "(optional)" : "")</label>
-                                        <input id="@(prefix)-destination" name="DestinationAirport" required="@(!holiday)" pattern="[A-Za-z]{3}" maxlength="3" placeholder="@(holiday ? "Any destination" : "e.g. LAX")" autocomplete="off" />
-                                    </div>
+                        </div>
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Destination Airport</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="flight-destination">Destination airport code</label>
+                                    <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. LAX" autocomplete="off" />
                                 </div>
                             </div>
-                        
-                            <div class="dropdown">
-                                <button type="button" class="dropbtn">Departure Date</button>
-                                <div class="dropdown-content">
-                                    <div class="field">
-                                        <label for="@(prefix)-date">Departure date (UTC)</label>
-                                        <input id="@(prefix)-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
-                                    </div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button type="button" class="dropbtn">Departure Date</button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="flight-date">Departure date (UTC)</label>
+                                    <input id="flight-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
                                 </div>
                             </div>
-                        
+                        </div>
                     </div>
-                        <button class="search" type="submit" disabled="@holiday">@(holiday ? "Find holiday destinations" : "Search")</button>
-                        
+                    <button class="search" type="submit">Search</button>
                 </div>
-                    <!--Filters-->
-                    <div class="filters">
-                        <div class="field">
-                            <!--<label for="@(prefix)-trip">Trip type</label>-->
-                            <select id="@(prefix)-trip" name="TripType" aria-describedby="@(prefix)-roundtrip-note">
-                                <option value="OneWay">One-way</option>
-                                <option value="Roundtrip" disabled>Roundtrip — coming soon</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <!--<label for="@(prefix)-airline">Preferred airline (optional)</label>-->
-                            <input id="@(prefix)-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
-                        </div>
-                        <div class="field">
-                            <!--<label for="@(prefix)-budget">Budget (USD, optional)</label>-->
-                            <input id="@(prefix)-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
-                        </div>
-                        <div class="field">
-                            <!--<label for="@(prefix)-stops">Maximum stops (optional)</label>-->
-                            <select id="@(prefix)-stops" name="MaximumStops">
-                                <option value="">Stops</option>
-                                @for (var stops = 0; stops <= 4; stops++) { <option value="@stops">@stops</option> }
-                            </select>
-                        </div>
+                <!--Filters-->
+                <div class="filters">
+                    <div class="field">
+                        <select id="flight-trip" name="TripType">
+                            <option value="OneWay">One-way</option>
+                            <option value="Roundtrip" disabled>Roundtrip — coming soon</option>
+                        </select>
                     </div>
-                    <!--Bottom text in form-->
-                    <!--<p id="@(prefix)-roundtrip-note">Roundtrip search is not available yet. Prices and budgets are not party totals; traveler counts do not change fares.</p>-->
-                    
-                    <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
-                </form>
-                @if (holiday)
-                {
-                    <noscript><p>Enable JavaScript to check holiday recommendations and see service availability messages.</p></noscript>
-                    <div id="holiday-results"></div>
-                }
-            </section>
-        }
+                    <div class="field">
+                        <input id="flight-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
+                    </div>
+                    <div class="field">
+                        <input id="flight-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
+                    </div>
+                    <div class="field">
+                        <select id="flight-stops" name="MaximumStops">
+                            <option value="">Stops</option>
+                            @for (var stops = 0; stops <= 4; stops++)
+                            {
+                                <option value="@stops">@stops</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </form>
+        </section>
     </section>
     <script>
             const dropdowns = document.querySelectorAll('.dropdown');
@@ -154,4 +138,3 @@
 @section Scripts {
     <script type="module" src="~/js/home.js" asp-append-version="true"></script>
 }
-
