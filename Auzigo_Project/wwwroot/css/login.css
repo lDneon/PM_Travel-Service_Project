@@ -1,7 +1,4 @@
-﻿
-
-body {
-    background-image: url('https://images.pexels.com/photos/10140032/pexels-photo-10140032.jpeg');
+﻿body {
     background-size: cover;
 }
 
@@ -15,12 +12,19 @@ h1 {
 
 .login {
     margin-top: 80px;
-    background-color: #e0e0e0;
     height: fit-content;
     border-radius: 20px;
     display: flex;
     flex-direction: column;
     padding: 25px;
+}
+.login .logtext{
+    font-family:Arial;
+    text-align:center;
+}
+.login h1{
+    text-align:center;
+    font-weight:300;
 }
 
     .login .input {
@@ -32,11 +36,13 @@ h1 {
         border-radius: 10px;
         padding: 5px;
         margin: auto;
-        width:300px;
+        width:450px;
+        font-size:25px;
+        font-weight:100;
     }
 
         .login .input::placeholder {
-            font-size: 15px;
+            font-size: 20px;
         }
 
         .login .input:hover {
@@ -45,19 +51,22 @@ h1 {
         }
 
         .login .input:focus {
-            border: 1px solid #2d96cb;
+            border: 2px solid #2d96cb;
+            outline:none;
         }
 
     .login label {
         margin: 10px 0px;
         text-align: left;
         font-family: Arial;
-        font-weight: 500;
+        font-weight: 100;
+        font-size:25px
     }
 
     .login .submit {
         margin: 30px auto;
-        width: 150px;
+        padding:10px;
+        width: 350px;
         border: none;
         background-color: cadetblue;
         color: white;
