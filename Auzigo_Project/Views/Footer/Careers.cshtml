@@ -1,3 +1,31 @@
-﻿﻿@{
-ViewData["Title"] = "Careers";
+﻿@{
+    ViewData["Title"] = "Careers";
+    ViewData["HomePage"] = true;
 }
+
+
+<html>
+<head>
+    <link rel="stylesheet" href="/css/contact.css" />
+</head>
+<body>
+    <div class="auzigo-home">
+        <nav class="home-nav" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
+                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
+            </a>
+            <div class="home-links">
+                <a asp-controller="Home" asp-action="Index">Flights</a>
+                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
+                <a asp-controller="Account" asp-action="Login">Login</a>
+            </div>
+        </nav>
+
+        <header>
+            <h1>Our Careers</h1>
+        </header>
+    </div>
+
+</body>
+
+</html>

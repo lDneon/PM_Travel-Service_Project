@@ -1,3 +1,64 @@
-﻿﻿@{
-ViewData["Title"] = "AboutUs";
+﻿@{
+    ViewData["Title"] = "AboutUs";
+    ViewData["HomePage"] = true;
 }
+
+
+<html>
+<head>
+    <link rel="stylesheet" href="/css/about.css" />
+</head>
+<body>
+    <div class="auzigo-home">
+        <nav class="home-nav" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
+                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
+            </a>
+            <div class="home-links">
+                <a asp-controller="Home" asp-action="Index">Flights</a>
+                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
+                <a asp-controller="Account" asp-action="Login">Login</a>
+            </div>
+        </nav>
+
+        <header>
+            <div>
+                <h1>About AuziGo</h1>
+                <p></p>
+            </div>
+            
+        </header>
+        <div class="container">
+            <div class="aboutrow">
+                <div>
+                    <img src="~/css/logo3.png" alt="Alt Logo" width="200" height="200"/>
+                </div>
+                <div>
+                    <h2>Helping travelers get better deals and better experience</h2>
+                    <p></p>
+                </div>
+            </div>
+            <div class="aboutrow row2">
+                <div>
+                    <h2>Our Goals</h2>
+                </div>
+                <div class="rowcontent">
+                    <p>We want to make it easier for Australians travelers to discover affordable flight options and make informed decisions when planning travel to the U.S.</p>
+                    <a asp-controller="Footer" asp-action="Mission" class="linkbtn">Our Mission</a>
+                </div>
+            </div>
+            <div class="aboutrow row3">
+                <div class="imgcontainer">
+                    <a asp-controller="Footer" asp-action="Careers" class="linkbtn">View Careers</a>
+                </div>
+                <div class="rowcontent">
+                    <h2>Join The Team</h2>
+                    <p>Help us give travelers a better experience when traveling with us</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

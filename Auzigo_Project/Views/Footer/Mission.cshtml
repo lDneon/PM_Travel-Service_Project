@@ -1,3 +1,62 @@
-﻿﻿@{
-ViewData["Title"] = "Mission";
+﻿@{
+    ViewData["Title"] = "Mission";
+    ViewData["HomePage"] = true;
 }
+
+
+<html>
+<head>
+    <link rel="stylesheet" href="/css/about.css" />
+</head>
+<body>
+    <div class="auzigo-home">
+        <nav class="home-nav" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
+                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
+            </a>
+            <div class="home-links">
+                <a asp-controller="Home" asp-action="Index">Flights</a>
+                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
+                <a asp-controller="Account" asp-action="Login">Login</a>
+            </div>
+        </nav>
+
+        <header>
+            <div>
+                <h1>Our Mission</h1>
+                <p></p>
+            </div>
+
+        </header>
+        <div class="container">
+            <div class="aboutrow">
+                <div>
+                    <h2>The Probelem to be solved</h2>
+                </div>
+                <div>
+                    <p>Traveling from Australia to the U.S can be expensive due to the long distance between the two countries and the constant flight fair differences. These differences significantly depends on: travel dates, holidays, route, number of stops, flight duration, and airline Travelers who have specific airline preferences may also need to search through a large number of flight options to find an itinerary that meets both their airline preference and budget.</p>
+                </div>
+            </div>
+            <div class="aboutrow row2">
+                <div>
+                    <h2>Our Goals</h2>
+                </div>
+                <div class="rowcontent">
+                    <p>We want to make it easier for Australians travelers to discover affordable flight options and make informed decisions when planning travel to the U.S.</p>
+                  
+                </div>
+            </div>
+            <div class="aboutrow row3">
+                <div class="">
+                    <h2>Summary</h2>
+                </div>
+                <div class="">
+                    <p>The platform allows users to search, compare, and filter available flight options based on their budget, prefered airlines, travel dates, routes, and number of stops. The primary focus of the project is to make it easier for Australians travelers to discover affordable flight options and make informed decisions when planning travel to the U.S.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
