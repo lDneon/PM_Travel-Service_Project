@@ -1,4 +1,6 @@
 /* Homepage-only design: retain Brent's blue navigation, photo hero and rounded panels. */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
 .home-page{
     margin-bottom: 0;
 
@@ -55,14 +57,15 @@
     min-height: 550px; 
 
 }
-.auzigo-home h1 { 
-    color: white; 
-    font-size: clamp(2.5rem, 6vw, 3.2rem); 
-    text-align: center; 
-    text-decoration: underline; 
-    margin: 12px 0; 
-
-}
+    .auzigo-home h1 {
+        color: white;
+        font-size: clamp(2.5rem, 6vw, 3.2rem);
+        text-align: center;
+        margin: 12px 0;
+        font-weight: 600;
+        font-size: 60px;
+        font-family: "Figtree", sans-serif;
+    }
 .auzigo-home .hero-intro { 
     color: white; 
     text-align: center; 
