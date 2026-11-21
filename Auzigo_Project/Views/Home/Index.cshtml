@@ -37,7 +37,7 @@
                 <!--Traveler box-->
                 <div class="search-wrapper">
                     <details class="travelers">
-                        <summary>Travelers</summary>
+                        <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
                         <div class="traveler-fields">
                             <div class="field">
                                 <label for="flight-adults">Adults (1–10)</label>
@@ -52,7 +52,9 @@
                     <!--search_fields-->
                     <div class="search-fields">
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Departure Airport</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/flight_takeoff_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30"/>
+                                Departure Airport</button>
                             <div class="dropdown-content">
                                 <div class="field">
                                     <label for="flight-departure">Departure airport code</label>
@@ -61,7 +63,9 @@
                             </div>
                         </div>
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Destination Airport</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/flight_land_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Destination Airport</button>
                             <div class="dropdown-content">
                                 <div class="field">
                                     <label for="flight-destination">Destination airport code</label>
@@ -71,11 +75,27 @@
                         </div>
 
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Departure Date</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Departure Date
+                            </button>
                             <div class="dropdown-content">
                                 <div class="field">
                                     <label for="flight-date">Departure date (UTC)</label>
                                     <input id="flight-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown" id="return-dropdown" hidden>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Return Date
+                            </button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="flight-return">Return date (UTC)</label>
+                                    <input id="flight-return" name="ReturnDate" type="date"
+                                           min="@today" max="@lastDate" />
                                 </div>
                             </div>
                         </div>
@@ -85,18 +105,22 @@
                 <!--Filters-->
                 <div class="filters">
                     <div class="field">
+                        <img src="~/css/icons/multiple_airports_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
                         <select id="flight-trip" name="TripType">
                             <option value="OneWay">One-way</option>
                             <option value="Roundtrip">Roundtrip</option>
                         </select>
                     </div>
                     <div class="field">
+                        <img src="~/css/icons/airlines_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30"/>
                         <input id="flight-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
                     </div>
                     <div class="field">
+                        <img src="~/css/icons/attach_money_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
                         <input id="flight-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
                     </div>
                     <div class="field">
+                        <img src="~/css/icons/airline_stops_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
                         <select id="flight-stops" name="MaximumStops">
                             <option value="">Stops</option>
                             @for (var stops = 0; stops <= 4; stops++)
@@ -133,6 +157,29 @@
                     document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
                 }
             });
+            const trip = document.getElementById('flight-trip');
+            const returnDropdown = document.getElementById('return-dropdown');
+            const returnInput = document.getElementById('flight-return');
+            const departInput = document.getElementById('flight-date');
+
+            function syncTripType() {
+                const isRound = trip.value === 'Roundtrip';
+                returnDropdown.hidden = !isRound;
+                returnInput.required = isRound;
+                if (!isRound) returnInput.value = '';
+            }
+
+            function syncReturnMin() {
+                returnInput.min = departInput.value;
+                if (returnInput.value && returnInput.value < departInput.value) {
+                    returnInput.value = departInput.value;
+                }
+            }
+
+            trip.addEventListener('change', syncTripType);
+            departInput.addEventListener('change', syncReturnMin);
+            syncTripType();
+            syncReturnMin();
     </script>
 </div>
 @section Scripts {
