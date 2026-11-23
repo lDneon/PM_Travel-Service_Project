@@ -28,70 +28,97 @@
         <section class="searchbar" id="holidays" aria-labelledby="holiday-title">
             <h2 id="holiday-title">Holiday destinations</h2>
             <p id="holiday-help">Destination is optional. Holiday recommendations are currently unavailable while the data provider is being connected.</p>
-            <form id="holiday-form" action="@Url.Content("~/api/holiday-recommendations")" method="get" aria-describedby="holiday-help" data-search-kind="holiday">
+            <form id="flight-form" action="@Url.Action("Search", "Flights")" method="get" aria-describedby="flight-help" data-search-kind="flight">
                 <!--Traveler box-->
                 <div class="search-wrapper">
                     <details class="travelers">
-                        <summary>Travelers</summary>
+                        <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
                         <div class="traveler-fields">
                             <div class="field">
-                                <label for="holiday-adults">Adults (1–4)</label>
-                                <input id="holiday-adults" name="AdultCount" type="number" min="1" max="4" value="1" required />
+                                <label for="flight-adults">Adults (1–10)</label>
+                                <input id="flight-adults" name="AdultCount" type="number" min="1" max="10" value="1" required />
                             </div>
                             <div class="field">
-                                <label for="holiday-children">Children (0–4)</label>
-                                <input id="holiday-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
+                                <label for="flight-children">Children (0–4)</label>
+                                <input id="flight-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
                             </div>
                         </div>
                     </details>
                     <!--search_fields-->
                     <div class="search-fields">
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Departure Airport</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/flight_takeoff_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Departure Airport
+                            </button>
                             <div class="dropdown-content">
                                 <div class="field">
-                                    <label for="holiday-departure">Departure airport code</label>
-                                    <input id="holiday-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
+                                    <label for="flight-departure">Departure airport code</label>
+                                    <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
                                 </div>
                             </div>
                         </div>
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Destination Airport</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/flight_land_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Destination Airport
+                            </button>
                             <div class="dropdown-content">
                                 <div class="field">
-                                    <label for="holiday-destination">Destination airport code (optional)</label>
-                                    <input id="holiday-destination" name="DestinationAirport" pattern="[A-Za-z]{3}" maxlength="3" placeholder="Any destination" autocomplete="off" />
+                                    <label for="flight-destination">Destination airport code</label>
+                                    <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. LAX" autocomplete="off" />
                                 </div>
                             </div>
                         </div>
+
                         <div class="dropdown">
-                            <button type="button" class="dropbtn">Departure Date</button>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Departure Date
+                            </button>
                             <div class="dropdown-content">
                                 <div class="field">
-                                    <label for="holiday-date">Departure date (UTC)</label>
-                                    <input id="holiday-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
+                                    <label for="flight-date">Departure date (UTC)</label>
+                                    <input id="flight-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown" id="return-dropdown" hidden>
+                            <button type="button" class="dropbtn">
+                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                                Return Date
+                            </button>
+                            <div class="dropdown-content">
+                                <div class="field">
+                                    <label for="flight-return">Return date (UTC)</label>
+                                    <input id="flight-return" name="ReturnDate" type="date"
+                                           min="@today" max="@lastDate" />
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <button class="search" type="submit" disabled>Find holiday destinations</button>
+                    <button class="search" type="submit">Search</button>
                 </div>
                 <!--Filters-->
                 <div class="filters">
                     <div class="field">
-                        <select id="holiday-trip" name="TripType">
+                        <img src="~/css/icons/multiple_airports_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                        <select id="flight-trip" name="TripType">
                             <option value="OneWay">One-way</option>
-                            <option value="Roundtrip" disabled>Roundtrip — coming soon</option>
+                            <option value="Roundtrip">Roundtrip</option>
                         </select>
                     </div>
                     <div class="field">
-                        <input id="holiday-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
+                        <img src="~/css/icons/airlines_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                        <input id="flight-airline" name="PreferredAirline" maxlength="100" placeholder="Airline" />
                     </div>
                     <div class="field">
-                        <input id="holiday-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
+                        <img src="~/css/icons/attach_money_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                        <input id="flight-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
                     </div>
                     <div class="field">
-                        <select id="holiday-stops" name="MaximumStops">
+                        <img src="~/css/icons/airline_stops_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                        <select id="flight-stops" name="MaximumStops">
                             <option value="">Stops</option>
                             @for (var stops = 0; stops <= 4; stops++)
                             {
@@ -129,6 +156,29 @@
                     document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
                 }
             });
+            const trip = document.getElementById('flight-trip');
+            const returnDropdown = document.getElementById('return-dropdown');
+            const returnInput = document.getElementById('flight-return');
+            const departInput = document.getElementById('flight-date');
+
+            function syncTripType() {
+                const isRound = trip.value === 'Roundtrip';
+                returnDropdown.hidden = !isRound;
+                returnInput.required = isRound;
+                if (!isRound) returnInput.value = '';
+            }
+
+            function syncReturnMin() {
+                returnInput.min = departInput.value;
+                if (returnInput.value && returnInput.value < departInput.value) {
+                    returnInput.value = departInput.value;
+                }
+            }
+
+            trip.addEventListener('change', syncTripType);
+            departInput.addEventListener('change', syncReturnMin);
+            syncTripType();
+            syncReturnMin();
     </script>
 </div>
 @section Scripts {

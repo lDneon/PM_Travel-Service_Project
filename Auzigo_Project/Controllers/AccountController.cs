@@ -8,5 +8,6 @@ public class AccountController : Controller
     public IActionResult Login() => View();
     public IActionResult SignUp() => View();
     public IActionResult ForgotPassword() => View();
+    public IActionResult Account() => View();
 
 }
