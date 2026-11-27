@@ -37,15 +37,15 @@
     gap: 12px 24px; 
 
 }
-.auzigo-home .home-links a { 
-    color: #fff; 
-    font-size: 1.1rem; 
-    font-weight: 300; 
-    text-decoration:none;
-    padding: 8px; 
-    border-radius: 8px; 
-
-}
+    .auzigo-home .home-links a {
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 8px;
+        border-radius: 8px;
+        font-family: "Figtree", sans-serif;
+    }
 .auzigo-home .home-links a:hover { 
     background: #144f80; 
     transition: 0.3s ease-in-out;
@@ -81,10 +81,11 @@
         scroll-margin-top: 16px;
         width: fit-content;
     }
-.auzigo-home h2 { 
-    font-size: 1.5rem; 
-
-}
+    .auzigo-home h2 {
+        font-size: 1.5rem;
+        font-family: "Figtree", sans-serif;
+        font-weight:500;
+    }
 .auzigo-home form { 
     padding: 24px; 
     display:flex;
@@ -267,6 +268,7 @@
         visibility: visible;
         transform: translateY(0);
     }
+
 footer div {
     width: 100%;
     margin: auto;
