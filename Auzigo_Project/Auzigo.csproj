@@ -13,6 +13,8 @@
     <InternalsVisibleTo Include="Auzigo.Tests" />
     <EmbeddedResource Include="../database/sqlite/01_schema.sql" LogicalName="Auzigo.Sqlite.Schema.sql" />
     <EmbeddedResource Include="../database/sqlite/02_indexes.sql" LogicalName="Auzigo.Sqlite.Indexes.sql" />
+	<Content Include="Data\airports.dat" CopyToPublishDirectory="PreserveNewest" />
+
   </ItemGroup>
 
 </Project>

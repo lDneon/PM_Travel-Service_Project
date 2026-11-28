@@ -58,8 +58,12 @@
                             </button>
                             <div class="dropdown-content">
                                 <div class="field">
-                                    <label for="flight-departure">Departure airport code</label>
-                                    <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. SYD" autocomplete="off" />
+                                    <label for="flight-departure">Departure airport</label>
+                                    <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}"
+                                           placeholder="City or code, e.g. Sydney" autocomplete="off"
+                                           data-airport-url="@Url.Content("~/api/airports")" data-country="Australia"
+                                           title="Pick an airport from the list" />
+                                    <ul class="airport-results" role="listbox"></ul>
                                 </div>
                             </div>
                         </div>
@@ -70,8 +74,12 @@
                             </button>
                             <div class="dropdown-content">
                                 <div class="field">
-                                    <label for="flight-destination">Destination airport code</label>
-                                    <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="e.g. LAX" autocomplete="off" />
+                                    <label for="flight-destination">Destination airport</label>
+                                    <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}"
+                                           placeholder="City or code, e.g. Los Angeles" autocomplete="off"
+                                           data-airport-url="@Url.Content("~/api/airports")" data-country="United States"
+                                           title="Pick an airport from the list" />
+                                    <ul class="airport-results" role="listbox"></ul>
                                 </div>
                             </div>
                         </div>
@@ -152,6 +160,8 @@
                 const content = dropdown.querySelector('.dropdown-content');
                 const label = btn.querySelector('.dropbtn-label');
                 const input = content.querySelector('input');
+                const list = content.querySelector('.airport-results');
+                const isAirport = !!input.dataset.airportUrl;
                 const defaultText = label.textContent.trim();
 
                 function updateLabel() {
@@ -161,8 +171,50 @@
                         btn.classList.remove('has-value');
                         return;
                     }
-                    label.textContent = input.type === 'date' ? formatDate(value) : value;
+                    label.textContent = input.type === 'date'
+                        ? formatDate(value)
+                        : (input.dataset.display || value);
                     btn.classList.add('has-value');
+                }
+
+                // ---- airport autocomplete ----
+                let timer, controller, items = [];
+
+                function pick(a) {
+                    input.value = a.iata;
+                    input.dataset.display = `${a.city} (${a.iata})`;
+                    list.innerHTML = '';
+                    items = [];
+                    updateLabel();
+                    content.classList.remove('show');
+                }
+
+                function render() {
+                    list.innerHTML = '';
+                    items.forEach(a => {
+                        const li = document.createElement('li');
+                        li.setAttribute('role', 'option');
+                        const strong = document.createElement('strong');
+                        strong.textContent = a.iata;
+                        li.append(strong, ` ${a.city}, ${a.country} – ${a.name}`);
+                        li.addEventListener('click', () => pick(a));
+                        list.appendChild(li);
+                    });
+                }
+
+                async function searchAirports() {
+                    const q = input.value.trim();
+                    if (q.length < 2) { items = []; render(); return; }
+                    controller?.abort();
+                    controller = new AbortController();
+                    const params = new URLSearchParams({ q, country: input.dataset.country || '' });
+                    try {
+                        const res = await fetch(`${input.dataset.airportUrl}?${params}`, { signal: controller.signal });
+                        items = await res.json();
+                        render();
+                    } catch (e) {
+                        if (e.name !== 'AbortError') { items = []; render(); }
+                    }
                 }
 
                 // open/close
@@ -174,12 +226,11 @@
                     if (content.classList.contains('show')) input.focus();
                 });
 
-                // airport codes: force uppercase, close once 3 letters are typed
-                if (input.type !== 'date') {
+                if (isAirport) {
                     input.addEventListener('input', () => {
-                        input.value = input.value.toUpperCase();
-                        updateLabel();
-                        if (/^[A-Z]{3}$/.test(input.value)) content.classList.remove('show');
+                        delete input.dataset.display;   // user is typing again
+                        clearTimeout(timer);
+                        timer = setTimeout(searchAirports, 150);
                     });
                 } else {
                     input.addEventListener('input', updateLabel);
@@ -189,16 +240,16 @@
                     });
                 }
 
-                // Enter closes the popup instead of submitting the form
+                // Enter picks the top suggestion instead of submitting the form
                 input.addEventListener('keydown', e => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
-                        updateLabel();
-                        content.classList.remove('show');
+                        if (isAirport && items.length) pick(items[0]);
+                        else { updateLabel(); content.classList.remove('show'); }
                     }
                 });
 
-                updateLabel(); // shows the pre-filled departure date on page load
+                updateLabel();
             });
 
             // close everything when clicking outside a dropdown

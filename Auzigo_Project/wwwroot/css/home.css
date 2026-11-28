@@ -253,6 +253,7 @@
     visibility: hidden;
     transform: translateY(-10px);
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 20;
 }
 
     .dropdown-content a {
@@ -268,6 +269,43 @@
         visibility: visible;
         transform: translateY(0);
     }
+.airport-results {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    width: 100%;
+}
+
+    .airport-results li {
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+        .airport-results li:hover {
+            background: #e8f4fd;
+        }
+
+/* Airport/date popups: stack label, input and results vertically */
+.auzigo-home .search-fields .dropdown-content .field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0;
+}
+
+    /* Make the input visible again inside the popup */
+    .auzigo-home .search-fields .dropdown-content .field input,
+    .auzigo-home .search-fields .dropdown-content .field input:hover {
+        background-color: #fff;
+        border: 1px solid #697785;
+        border-radius: 8px;
+        margin: 0;
+    }
+
 
 footer div {
     width: 100%;
