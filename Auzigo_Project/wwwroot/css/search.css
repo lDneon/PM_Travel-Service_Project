@@ -1,0 +1,427 @@
+﻿/* Homepage-only design: retain Brent's blue navigation, photo hero and rounded panels. */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
+body {
+    background-size: cover;
+    background-color: #fafafa;
+    margin: 0px;
+    padding: 0px;
+    border: 0px;
+    font-family: "Figtree", sans-serif;
+}
+
+h1 {
+    color: black;
+    text-decoration: none;
+    margin: 20px;
+    font-family: Arial;
+    font-size: 60px;
+    font-family: "Figtree", sans-serif;
+    margin:20px 50px;
+}
+
+h2 {
+    color: black;
+    text-decoration: none;
+    font-family: Arial;
+    font-size: 40px;
+    font-family: "Figtree", sans-serif;
+    margin: 20px 50px;
+}
+h3 {
+    color: black;
+    text-decoration: none;
+    font-family: Arial;
+    font-size: 25px;
+    font-family: "Figtree", sans-serif;
+    margin: 20px 50px;
+}
+p {
+    color: black;
+    text-decoration: none;
+    font-family: Arial;
+    font-size: 20px;
+    font-family: "Figtree", sans-serif;
+    margin: 20px 50px;
+}
+ .home-nav {
+    background: #2386db;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px max(20px, calc((100% - 1200px) / 2));
+}
+
+     .home-nav img {
+        object-fit: contain;
+    }
+
+ .home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+     .home-links a {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 8px;
+        border-radius: 8px;
+        font-family: "Figtree", sans-serif;
+    }
+
+         .home-links a:hover {
+            background: #144f80;
+            transition: 0.3s ease-in-out;
+        }
+
+.wrapper{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+}
+    .wrapper article {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius:25px;
+        background-color:white;
+        box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+        margin:10px;
+        padding:15px;
+    }
+
+
+form {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    border-radius:25px;
+    width:fit-content;
+    margin:auto;
+}
+
+     form .search-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border: 1px solid #d9d9d9;
+        border-radius: 30px;
+    }
+
+ .field {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    gap: 6px;
+    padding: 10px;
+}
+
+ .search-fields .field input,  .filters .field input,  .filters .field select {
+    border: none;
+    border-right: 1px solid #dcdcdc;
+    border-radius: 0px;
+    margin: 5px;
+    background-color: #f9f9f9;
+}
+
+     .search-fields .field input:hover,  .filters .field input:hover,  .filters .field select:hover {
+        background-color: #00000019;
+        border-radius: 30px;
+        transition: 0.3s ease-in-out;
+    }
+
+ .search-fields .field:focus {
+    border: none;
+}
+
+ .search-fields {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+ .filters {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+     .filters .field input,  .filters .field select {
+        background-color: transparent;
+        border-right: none;
+    }
+
+ label,  summary {
+    font-weight: 600;
+}
+
+ input,  select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    color: #202b36;
+    background: #fff;
+    border: 1px solid #697785;
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+}
+
+     input::placeholder {
+        color: #596673;
+        opacity: 1;
+    }
+
+ summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: 10px;
+    width: 250px;
+    border-right: 1px solid #dcdcdc;
+    caret-color: #000000;
+}
+
+     summary:hover {
+        background-color: #00000019;
+        border-radius: 30px;
+        transition: 0.3s ease-in-out;
+    }
+
+ .traveler-fields {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+ .search {
+    background: #4dcdff;
+    color: #123346;
+    font-weight: 700;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 24px;
+    min-height: 44px;
+    margin: 5px;
+}
+
+     .search:hover {
+        background: #8cdeff;
+        transition: 0.3s;
+    }
+
+    .auzigo-home .search:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+ :focus-visible {
+    outline: none;
+}
+
+ .search-status {
+    margin: 16px 0 0;
+    overflow-wrap: anywhere;
+}
+
+ .recommendation {
+    padding: 16px;
+    margin-top: 16px;
+    background: #fff;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.dropbtn {
+    background-color: transparent;
+    color: #8e8e8e;
+    font-size: 20px;
+    padding: 16px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content:center;
+    align-items:center;
+    width: fit-content;
+    min-width: 250px;
+    border-right: 1px solid #dcdcdc;
+
+}
+
+    .dropbtn:hover {
+        background-color: #00000019;
+        border-radius: 30px;
+        transition: 0.3s ease-in-out;
+    }
+
+.dropdown {
+    position: relative;
+    margin: 0px 15px;
+}
+
+.dropdown-content {
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 200px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    width: 450px;
+    margin-top: 15px;
+    padding: 25px;
+    border-radius: 30px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 20;
+}
+
+    .dropdown-content a {
+        color: black;
+        padding: 12px 16px;
+        text-decoration: none;
+        display: block;
+    }
+
+    .dropdown-content.show {
+        display: block;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+.airport-results {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    width: 100%;
+}
+
+    .airport-results li {
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+
+        .airport-results li:hover {
+            background: #e8f4fd;
+        }
+
+/* Airport/date popups: stack label, input and results vertically */
+ .search-fields .dropdown-content .field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0;
+}
+
+    /* Make the input visible again inside the popup */
+     .search-fields .dropdown-content .field input,
+     .search-fields .dropdown-content .field input:hover {
+        background-color: #fff;
+        border: 1px solid #697785;
+        border-radius: 8px;
+        margin: 0;
+    }
+
+ .airline-field {
+    position: relative;
+}
+
+.airline-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    min-width: 320px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    background: #f9f9f9;
+    border-radius: 15px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+    .airline-results:empty {
+        display: none;
+    }
+
+    .airline-results li {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+        .airline-results li:hover {
+            background: #e8f4fd;
+        }
+
+footer div {
+    width: 100%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+}
+
+    footer div a {
+        color: #25bbf5;
+        text-decoration: none;
+        margin: 8px;
+    }
+
+        footer div a:hover {
+            color: #144f80;
+            transition: 0.3s ease-in-out;
+            transform: scale(1.01);
+        }
+
+
+@media (max-width: 1000px) {
+     .search-fields,  .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+     .home-nav {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+    }
+
+     .home-links {
+        gap: 8px;
+    }
+
+         .home-links a {
+            font-size: 1rem;
+        }
+
+     .home-hero {
+        padding: 24px 12px;
+    }
+
+     .searchbar,  form {
+        padding: 16px;
+    }
+
+     .search-fields,  .filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+     .search {
+        width: 100%;
+    }
+}

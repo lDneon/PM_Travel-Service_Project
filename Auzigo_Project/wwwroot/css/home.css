@@ -39,7 +39,7 @@
 }
     .auzigo-home .home-links a {
         color: #fff;
-        font-size: 1.1rem;
+        font-size: 20px;
         font-weight: 500;
         text-decoration: none;
         padding: 8px;
@@ -193,6 +193,7 @@
 }
 .auzigo-home .search:hover { 
     background: #8cdeff; 
+    transition: 0.3s;
 
 }
 .auzigo-home .search:disabled { 
@@ -305,7 +306,39 @@
         border-radius: 8px;
         margin: 0;
     }
+.auzigo-home .airline-field {
+    position: relative;
+}
 
+.airline-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    min-width: 320px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    background: #f9f9f9;
+    border-radius: 15px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+    .airline-results:empty {
+        display: none;
+    }
+
+    .airline-results li {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+        .airline-results li:hover {
+            background: #e8f4fd;
+        }
 
 footer div {
     width: 100%;

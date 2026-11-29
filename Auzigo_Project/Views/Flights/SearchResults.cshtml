@@ -1,8 +1,28 @@
 @model Auzigo.Models.SearchResultsViewModel
 @{
     ViewData["Title"] = "Flight search";
+    Layout = null;
+    var tripType = Context.Request.Query["TripType"].ToString();
+    var returnDate = Context.Request.Query["ReturnDate"].ToString();
+    var selectedStops = Convert.ToString(Model.Criteria.MaximumStops);
+    var airportUrl = Url.Content("~/api/airports");
 }
-<h1>Flight search</h1>
+<html>
+    <head>
+        <link rel="stylesheet" href="/css/search.css" />
+    </head>
+    <body>
+       <nav class="home-nav" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
+                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
+            </a>
+            <div class="home-links">
+                <a asp-controller="Home" asp-action="Index">Flights</a>
+                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
+                <a asp-controller="Account" asp-action="Login">Login</a>
+            </div>
+        </nav>
+        <h1>Flight search</h1>
 @if (!Model.IsValidSearch)
 {
     <p>Search was not performed. Correct the submitted criteria below.</p>
@@ -14,29 +34,142 @@ else
 }
 @* Flat field names match the query contract. HTML helpers preserve even invalid raw
    ModelState values (for example an unparseable date) and encode submitted text. *@
-<form class="row g-2 mb-3" asp-controller="Flights" asp-action="Search" method="get">
-    <label for="DepartureAirport">Departure airport code</label>
-    @Html.TextBox("DepartureAirport", Model.Criteria.DepartureAirport)
-    <label for="DestinationAirport">Destination airport code</label>
-    @Html.TextBox("DestinationAirport", Model.Criteria.DestinationAirport)
-    <label for="DepartureDate">Departure date (YYYY-MM-DD, UTC policy)</label>
-    @Html.TextBox("DepartureDate", Model.Criteria.DepartureDate?.ToString("yyyy-MM-dd"))
-    <label for="Budget">Optional budget (USD)</label>
-    @Html.TextBox("Budget", Model.Criteria.Budget)
-    <label for="PreferredAirline">Optional preferred airline</label>
-    @Html.TextBox("PreferredAirline", Model.Criteria.PreferredAirline)
-    <label for="MaximumStops">Optional maximum stops (0–4)</label>
-    @Html.TextBox("MaximumStops", Model.Criteria.MaximumStops)
-    <label for="TripType">Trip type (roundtrip unavailable)</label>
-    <select id="TripType" name="TripType"><option value="OneWay">One-way</option><option disabled>Roundtrip — coming soon</option></select>
-    <label for="AdultCount">Adults (1–10)</label>
-    @Html.TextBox("AdultCount", Model.Criteria.AdultCount, new { type = "number", min = "1", max = "10", required = "required" })
-    <label for="ChildCount">Children (0–4)</label>
-    @Html.TextBox("ChildCount", Model.Criteria.ChildCount, new { type = "number", min = "0", max = "4", required = "required" })
-    <button type="submit" class="btn btn-primary">Search</button>
-</form>
+
+    
+    <div class="auzigo-home">
+        <form class="row g-2 mb-3" asp-controller="Flights" asp-action="Search" method="get">
+            <div class="search-wrapper">
+                <details class="travelers">
+                    <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
+                    <div class="traveler-fields">
+                        <div class="field">
+                            <label for="flight-adults">Adults (1–10)</label>
+                            <input id="flight-adults" name="AdultCount" type="number" min="1" max="10" value="@Model.Criteria.AdultCount" required />
+                        </div>
+                        <div class="field">
+                            <label for="flight-children">Children (0–4)</label>
+                            <input id="flight-children" name="ChildCount" type="number" min="0" max="4" value="@Model.Criteria.ChildCount" required />
+                        </div>
+                    </div>
+                </details>
+
+                <div class="search-fields">
+                    <div class="dropdown">
+                        <button type="button" class="dropbtn">
+                            <img src="~/css/icons/flight_takeoff_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                            <span class="dropbtn-label">Departure Airport</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <div class="field">
+                                <label for="flight-departure">Departure airport</label>
+                                @Html.TextBox("DepartureAirport", Model.Criteria.DepartureAirport, new
+                                {
+                                    id = "flight-departure",
+                                    required = "required",
+                                    pattern = "[A-Za-z]{3}",
+                                    placeholder = "City or code, e.g. Sydney",
+                                    autocomplete = "off",
+                                    data_airport_url = airportUrl,
+                                    data_country = "Australia",
+                                    title = "Pick an airport from the list"
+                                })
+                                <ul class="airport-results" role="listbox"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button type="button" class="dropbtn">
+                            <img src="~/css/icons/flight_land_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                            <span class="dropbtn-label">Destination Airport</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <div class="field">
+                                <label for="flight-destination">Destination airport</label>
+                                @Html.TextBox("DestinationAirport", Model.Criteria.DestinationAirport, new
+                                {
+                                    id = "flight-destination",
+                                    required = "required",
+                                    pattern = "[A-Za-z]{3}",
+                                    placeholder = "City or code, e.g. Los Angeles",
+                                    autocomplete = "off",
+                                    data_airport_url = airportUrl,
+                                    data_country = "United States",
+                                    title = "Pick an airport from the list"
+                                })
+                                <ul class="airport-results" role="listbox"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button type="button" class="dropbtn">
+                            <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                            <span class="dropbtn-label">Departure Date</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <div class="field">
+                                <label for="flight-date">Departure date (UTC)</label>
+                                @Html.TextBox("DepartureDate", Model.Criteria.DepartureDate?.ToString("yyyy-MM-dd"),
+                                    new { id = "flight-date", type = "date", required = "required" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown" id="return-dropdown" hidden>
+                        <button type="button" class="dropbtn">
+                            <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
+                            <span class="dropbtn-label">Return Date</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <div class="field">
+                                <label for="flight-return">Return date (UTC)</label>
+                                <input id="flight-return" name="ReturnDate" type="date" value="@returnDate" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary search">Search</button>
+            </div>
+
+            <div class="filters">
+                <div class="field">
+                    <img src="~/css/icons/multiple_airports_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                    <select id="flight-trip" name="TripType">
+                        <option value="OneWay" selected="@(tripType != "Roundtrip")">One-way</option>
+                        <option value="Roundtrip" selected="@(tripType == "Roundtrip")">Roundtrip</option>
+                    </select>
+                </div>
+                <div class="field airline-field">
+                    <img src="~/css/icons/airlines_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                    @Html.TextBox("PreferredAirline", Model.Criteria.PreferredAirline, new
+                    {
+                        id = "flight-airline",
+                        placeholder = "Airline",
+                        maxlength = 100,
+                        autocomplete = "off",
+                        data_airline_url = Url.Content("~/api/airlines")
+                    })
+                    <ul class="airline-results" role="listbox"></ul>
+                </div>
+                <div class="field">
+                    <img src="~/css/icons/attach_money_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                    @Html.TextBox("Budget", Model.Criteria.Budget, new { id = "flight-budget", type = "number", min = "0.01", step = "0.01", placeholder = "Budget" })
+                </div>
+                <div class="field">
+                    <img src="~/css/icons/airline_stops_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
+                    <select id="flight-stops" name="MaximumStops">
+                        <option value="">Stops</option>
+                        @for (var stops = 0; stops <= 4; stops++)
+                        {
+                            <option value="@stops" selected="@(selectedStops == stops.ToString())">@stops</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
 <p>Three-letter codes are checked for format only, not airport existence or route eligibility.</p>
-<a asp-controller="Home" asp-action="Index">Home</a>
 
 @if (Model.IsValidSearch)
 {
@@ -48,7 +181,7 @@ else
     {
         <h2>Matching sample flights</h2>
         <p>USD fares are not party totals. Traveler counts do not adjust sample prices.</p>
-        <div class="row g-3">
+        <div class="row g-3 wrapper">
         @foreach (var flight in Model.Flights)
         {
             <article class="col-12 col-md-6">
@@ -62,3 +195,6 @@ else
         </div>
     }
 }
+        <script src="~/js/search-form.js" asp-append-version="true"></script>
+</body>
+</html>

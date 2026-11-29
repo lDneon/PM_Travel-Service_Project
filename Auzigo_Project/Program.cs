@@ -8,6 +8,7 @@ builder.Services.AddScoped<Auzigo.Services.IFlightService, Auzigo.Services.Fligh
 builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationService, Auzigo.Services.HolidayRecommendationService>();
 builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationProvider, Auzigo.Services.UnavailableHolidayRecommendationProvider>();
 builder.Services.AddSingleton<Auzigo.Services.AirportService>();
+builder.Services.AddSingleton<Auzigo.Services.AirlineService>();
 
 var app = builder.Build();
 
