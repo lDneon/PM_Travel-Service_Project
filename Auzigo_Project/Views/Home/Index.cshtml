@@ -33,7 +33,7 @@
             <h2 id="flight-title">Find a flight</h2>
             <p id="flight-help">Search fictional sample flights. No live availability or booking; sample flights cover UTC today and tomorrow.</p>
             <!--whole form-->
-            <form id="flight-form" action="@Url.Action("Search", "Flights")" method="get" aria-describedby="flight-help" data-search-kind="flight">
+            <form id="flight-form" asp-controller="FlightsApi" asp-action="Search" method="get" aria-describedby="flight-help" data-search-kind="flight">
                 <!--Traveler box-->
                 <div class="search-wrapper">
                     <details class="travelers">
@@ -61,7 +61,7 @@
                                     <label for="flight-departure">Departure airport</label>
                                     <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}"
                                            placeholder="City or code, e.g. Sydney" autocomplete="off"
-                                           data-airport-url="@Url.Content("~/api/airports")" data-country="Australia"
+                                           data-airport-url="@Url.Content("~/api/airports")"
                                            title="Pick an airport from the list" />
                                     <ul class="airport-results" role="listbox"></ul>
                                 </div>
@@ -77,7 +77,7 @@
                                     <label for="flight-destination">Destination airport</label>
                                     <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}"
                                            placeholder="City or code, e.g. Los Angeles" autocomplete="off"
-                                           data-airport-url="@Url.Content("~/api/airports")" data-country="United States"
+                                           data-airport-url="@Url.Content("~/api/airports")"
                                            title="Pick an airport from the list" />
                                     <ul class="airport-results" role="listbox"></ul>
                                 </div>

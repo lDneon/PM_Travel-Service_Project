@@ -23,21 +23,25 @@
             </div>
         </nav>
         <h1>Flight search</h1>
-@if (!Model.IsValidSearch)
-{
-    <p>Search was not performed. Correct the submitted criteria below.</p>
-    <div asp-validation-summary="All"></div>
-}
-else
-{
-    <p>Criteria accepted. Found @Model.Flights.Count matching sample flights. Sample data only; no live availability or booking.</p>
-}
+    @if (!Model.IsValidSearch)
+    {
+        <p>Search was not performed. Correct the submitted criteria below.</p>
+        <div asp-validation-summary="All"></div>
+    }
+    else if (Model.LiveError is not null)
+    {
+        <p role="alert">@Model.LiveError</p>
+    }
+    else
+    {
+        <p>Found @Model.LiveFlights.Count flights. Prices are indicative and may change.</p>
+    }
 @* Flat field names match the query contract. HTML helpers preserve even invalid raw
    ModelState values (for example an unparseable date) and encode submitted text. *@
 
     
     <div class="auzigo-home">
-        <form class="row g-2 mb-3" asp-controller="Flights" asp-action="Search" method="get">
+        <form class="row g-2 mb-3" asp-controller="FlightsApi" asp-action="Search" method="get">
             <div class="search-wrapper">
                 <details class="travelers">
                     <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
@@ -169,26 +173,32 @@ else
             </div>
         </form>
     </div>
-<p>Three-letter codes are checked for format only, not airport existence or route eligibility.</p>
 
-@if (Model.IsValidSearch)
+
+@if (Model.IsValidSearch && Model.LiveError is null)
 {
-    @if (Model.Flights.Count == 0)
+    @if (Model.LiveFlights.Count == 0)
     {
-        <p role="status">No sample flights matched your search. Try different criteria.</p>
+        <p role="status">No flights found for those criteria. Try different dates or airports.</p>
     }
     else
     {
-        <h2>Matching sample flights</h2>
-        <p>USD fares are not party totals. Traveler counts do not adjust sample prices.</p>
+        <h2>Flights</h2>
+        <p>Fares are per adult in USD and are not party totals.</p>
         <div class="row g-3 wrapper">
-        @foreach (var flight in Model.Flights)
+        @foreach (var flight in Model.LiveFlights)
         {
             <article class="col-12 col-md-6">
                 <div class="card h-100"><div class="card-body">
                     <h3 class="h5">@flight.DepartureAirport to @flight.DestinationAirport — @flight.Airline</h3>
-                    <p>Departure: @flight.DepartureTime.ToString("u")<br />Arrival: @flight.ArrivalTime.ToString("u")</p>
-                    <p>@flight.Stops stop(s) · @flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</p>
+                    <p>Departs: @flight.DepartureTime.ToString("ddd d MMM, HH:mm")<br />
+                       Arrives: @flight.ArrivalTime.ToString("ddd d MMM, HH:mm")</p>
+                    <p>@(flight.Stops == 0 ? "Direct" : $"{flight.Stops} stop(s)") ·
+                       @flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</p>
+                    @if (!string.IsNullOrEmpty(flight.BookingUrl))
+                    {
+                        <a href="@flight.BookingUrl" target="_blank" rel="noopener noreferrer">View deal</a>
+                    }
                 </div></div>
             </article>
         }

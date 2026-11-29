@@ -9,7 +9,9 @@ builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationService, Auzigo
 builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationProvider, Auzigo.Services.UnavailableHolidayRecommendationProvider>();
 builder.Services.AddSingleton<Auzigo.Services.AirportService>();
 builder.Services.AddSingleton<Auzigo.Services.AirlineService>();
-
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<Auzigo.Services.FlightApiClient>(c =>
+    c.BaseAddress = new Uri("https://api.flightapi.io/"));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -31,6 +33,9 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
+//Flight test endpoint
+app.MapGet("/api/flight-test", async (Auzigo.Services.FlightApiClient api) =>
+    await api.SearchOneWayAsync("BUF", "LAX", new DateOnly(2026, 12, 15), 1, 0));
 
 app.MapStaticAssets();
 
