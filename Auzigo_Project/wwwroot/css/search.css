@@ -57,8 +57,10 @@ p {
         object-fit: contain;
     }
 
- .home-links {
+.home-links {
     display: flex;
+    align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 12px 24px;
 }
@@ -68,16 +70,28 @@ p {
         font-size: 20px;
         font-weight: 500;
         text-decoration: none;
-        padding: 8px;
+        padding: 26px 30px;
         border-radius: 8px;
         font-family: "Figtree", sans-serif;
     }
 
-         .home-links a:hover {
-            background: #144f80;
-            transition: 0.3s ease-in-out;
+     .home-links .holidayback {
+        background-image: url('/css/christmasback.png');
+        background-size: 95% 100%;
+        background-position-y: -10px;
+        background-repeat: no-repeat;
+    }
+
+         .home-links .holidayback:hover {
+            transform: scale(1.1);
+            transition: 0.3s;
         }
 
+     .home-links a:hover:not(.holidayback) {
+        background: #144f80;
+        transform: scale(1.1);
+        transition: 0.3s ease-in-out;
+    }
 .wrapper{
     display:grid;
     grid-template-columns: 1fr 1fr;

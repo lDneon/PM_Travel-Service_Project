@@ -33,8 +33,11 @@
 }
 .auzigo-home .home-links { 
     display: flex; 
+    align-items:center;
+    justify-content:center;
     flex-wrap: wrap; 
     gap: 12px 24px; 
+
 
 }
     .auzigo-home .home-links a {
@@ -42,21 +45,40 @@
         font-size: 20px;
         font-weight: 500;
         text-decoration: none;
-        padding: 8px;
+        padding: 26px 30px;
         border-radius: 8px;
         font-family: "Figtree", sans-serif;
+        
+        
     }
-.auzigo-home .home-links a:hover { 
-    background: #144f80; 
-    transition: 0.3s ease-in-out;
-
-}
+    .auzigo-home .home-links .holidayback {
+        background-image: url('/css/christmasback.png');
+        background-size:95% 100%;
+        background-position-y:-10px;
+        background-repeat:no-repeat;
+        
+    }
+        .auzigo-home .home-links .holidayback:hover{
+            transform: scale(1.1);
+            transition: 0.3s;
+        }
+    .auzigo-home .home-links a:hover:not(.holidayback) {
+        background: #144f80;
+        transform: scale(1.1);
+        transition: 0.3s ease-in-out;
+    }
 .auzigo-home .home-hero {
     background: linear-gradient(#12304c66, #12304ccc), url('https://images.pexels.com/photos/10140032/pexels-photo-10140032.jpeg') center / cover; 
     padding: 50px 24px; 
     min-height: 550px; 
 
 }
+
+    .auzigo-home .holiday {
+        background-image: linear-gradient(#12304c66, #12304ccc), url('/css/christmas-presents-flat-lay.jpg') ;
+        background-size: cover;
+        background-position-y:0px;
+    }
     .auzigo-home h1 {
         color: white;
         font-size: clamp(2.5rem, 6vw, 3.2rem);
