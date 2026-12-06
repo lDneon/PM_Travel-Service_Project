@@ -26,7 +26,7 @@ public class FlightsApiController(
                     IsValidSearch = false
                 });
         }
-
+        /*
         // Roundtrip is not supported by the one-way API method yet
         if (criteria.TripType == TripType.Roundtrip)
         {
@@ -38,7 +38,7 @@ public class FlightsApiController(
             };
 
             return View("~/Views/Flights/SearchResults.cshtml", vm);
-        }
+        }*/
 
         // Create results view model
         var results = new SearchResultsViewModel
@@ -49,11 +49,25 @@ public class FlightsApiController(
 
         // Search FlightAPI for live flights
         try
-        {
+        {/*
             var live = await flightApi.SearchOneWayAsync(
                 criteria.DepartureAirport,
                 criteria.DestinationAirport,
                 criteria.DepartureDate!.Value,
+                criteria.AdultCount,
+                criteria.ChildCount,
+                maxStops: criteria.MaximumStops,
+                ct: cancellationToken
+            );*/
+            var returnDate = criteria.TripType == TripType.Roundtrip
+                ? criteria.ReturnDate
+                : null;
+
+            var live = await flightApi.SearchAsync(
+                criteria.DepartureAirport,
+                criteria.DestinationAirport,
+                criteria.DepartureDate!.Value,
+                returnDate,
                 criteria.AdultCount,
                 criteria.ChildCount,
                 maxStops: criteria.MaximumStops,

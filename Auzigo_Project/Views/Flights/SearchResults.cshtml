@@ -188,19 +188,34 @@
         <div class="row g-3 wrapper">
         @foreach (var flight in Model.LiveFlights)
         {
-            <article class="col-12 col-md-6">
-                <div class="card h-100"><div class="card-body">
-                    <h3 class="h5">@flight.DepartureAirport to @flight.DestinationAirport — @flight.Airline</h3>
-                    <p>Departs: @flight.DepartureTime.ToString("ddd d MMM, HH:mm")<br />
-                       Arrives: @flight.ArrivalTime.ToString("ddd d MMM, HH:mm")</p>
-                    <p>@(flight.Stops == 0 ? "Direct" : $"{flight.Stops} stop(s)") ·
-                       @flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</p>
-                    @if (!string.IsNullOrEmpty(flight.BookingUrl))
-                    {
-                        <a href="@flight.BookingUrl" target="_blank" rel="noopener noreferrer">View deal</a>
-                    }
-                </div></div>
-            </article>
+                    <article class="col-12 col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h5">@flight.DepartureAirport @(flight.ReturnDepartureTime is null ? "to" : "⇄") @flight.DestinationAirport — @flight.Airline</h3>
+                                <p>
+                                    <strong>Outbound</strong><br />
+                                    @flight.DepartureTime.ToString("ddd d MMM, HH:mm") → @flight.ArrivalTime.ToString("ddd d MMM, HH:mm")
+                                    · @(flight.Stops == 0 ? "Direct" : $"{flight.Stops} stop(s)")
+                                </p>
+                                @if (flight.ReturnDepartureTime is not null)
+                                {
+                                    <p>
+                                        <strong>Return</strong><br />
+                                        @flight.ReturnDepartureTime.Value.ToString("ddd d MMM, HH:mm") → @flight.ReturnArrivalTime!.Value.ToString("ddd d MMM, HH:mm")
+                                        · @(flight.ReturnStops == 0 ? "Direct" : $"{flight.ReturnStops} stop(s)")
+                                    </p>
+                                }
+                                <p>
+                                    <strong>@flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</strong>
+                                    @(flight.ReturnDepartureTime is null ? "one-way" : "round trip")
+                                </p>
+                                @if (!string.IsNullOrEmpty(flight.BookingUrl))
+                                {
+                                    <a href="@flight.BookingUrl" target="_blank" rel="noopener noreferrer">View deal</a>
+                                }
+                            </div>
+                        </div>
+                    </article>
         }
         </div>
     }

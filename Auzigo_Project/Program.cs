@@ -34,8 +34,9 @@ app.Use(async (context, next) =>
 
 app.UseAuthorization();
 //Flight test endpoint
+
 app.MapGet("/api/flight-test", async (Auzigo.Services.FlightApiClient api) =>
-    await api.SearchOneWayAsync("BUF", "LAX", new DateOnly(2026, 12, 15), 1, 0));
+    await api.SearchAsync("SYD", "LAX", new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 29), 2, 1));
 
 app.MapStaticAssets();
 
