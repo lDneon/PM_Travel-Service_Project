@@ -1,34 +1,41 @@
-﻿﻿@{
-    ViewData["Title"] = "SignUp";
-    Layout = null;
+@{
+ViewData["Title"] = "SignUp";
+Layout = null;
 }
-
 
 <html>
 <head>
-    <link rel="stylesheet" href="/css/login.css" />
+<link rel="stylesheet" href="/css/login.css" />
 </head>
 <body>
 
-    <div class="logocontainer">
-        <a asp-controller="Home" asp-action="Index">
-            <img src="~/css/logo 2 new text.png" alt="" height="80">
-        </a>
-    </div>
+<div class="logocontainer">
+<a asp-controller="Home" asp-action="Index">
+<img src="~/css/logo 2 new text.png" alt="" height="80">
+</a>
+</div>
 
-    <form method="" action="" class="login">
-        <h1>SignUp</h1>
-        <div class="inputFields">
-            <label>Username</label>
-            <input type="text" placeholder="Username" name="username" class="input" required />
-            <br>
-            <label>Password</label>
-            <input type="password" placeholder="Password" name="password" class="input" required />
+<form asp-controller="Account" asp-action="SignUp" method="post" class="login">
+<h1>SignUp</h1>
+<div class="inputFields">
+@if (ViewData["Error"] is string error)
+{
+<p class="logtext" style="color:#b00020;">@error</p>
+}
+<label>Username</label>
+<input type="text" placeholder="Username" name="username" class="input" autocomplete="username" minlength="3" maxlength="32" required />
+<br>
+<label>Password</label>
+<input type="password" placeholder="Password (8 or more characters)" name="password" class="input" autocomplete="new-password" minlength="8" maxlength="128" required />
 
-            <input type="submit" name="submit" class="submit" />
+<input type="submit" name="submit" class="submit" value="Sign Up" />
+<div class="signup">
+<p>Already have an account? </p>
+<a asp-controller="Account" asp-action="Login">Login</a>
+</div>
 
-        </div>
-    </form>
+</div>
+</form>
 
 </body>
 
