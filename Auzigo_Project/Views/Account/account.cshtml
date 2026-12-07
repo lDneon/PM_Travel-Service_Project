@@ -1,34 +1,37 @@
-﻿﻿@{
+@{
 ViewData["Title"] = "Account";
 Layout = null;
 }
 <html>
-    <head>
-        <link rel="stylesheet" href="/css/login.css" />
-    </head>
-    <body> 
-    <div class="logocontainer">
-        <a asp-controller="Home" asp-action="Index">
-            <img src="~/css/logo 2 new text.png" alt="" height="80">
-        </a>
-    </div>
-        <form method="" action="" class="login">
-        <h1>Welcome</h1>
-        <div class="inputFields">
-            <label>Name</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Email</label>
-            <input type="email" name="name" value="" class="input" readonly />
-            <label>Date Joined</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Reset Password</label>
-            <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Reset Password</a>
-            <h2>Preferences</h2>
-            <label>Budget</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Preferred Airline</label>
-            <input type="text" name="name" value="" class="input" readonly />
-        </div>
-        </form>
-    </body>
+<head>
+<link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
+<div class="logocontainer">
+<a asp-controller="Home" asp-action="Index">
+<img src="~/css/logo 2 new text.png" alt="" height="80">
+</a>
+</div>
+<form method="get" action="" class="login">
+<h1>Welcome</h1>
+<div class="inputFields">
+<label>Username</label>
+<input type="text" name="username" value="@ViewData["Username"]" class="input" readonly />
+<label>Date Joined</label>
+<input type="text" name="joined" value="@ViewData["DateJoined"]" class="input" readonly />
+<label>Reset Password</label>
+<a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Reset Password</a>
+<h2>Preferences</h2>
+<label>Budget</label>
+<input type="text" name="budget" value="" class="input" readonly />
+<label>Preferred Airline</label>
+<input type="text" name="airline" value="" class="input" readonly />
+</div>
+</form>
+<form asp-controller="Account" asp-action="Logout" method="post" class="login">
+<div class="inputFields">
+<input type="submit" class="submit" value="Log out" />
+</div>
+</form>
+</body>
 </html>
