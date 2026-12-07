@@ -1,42 +1,48 @@
-
 @{
-    ViewData["Title"] = "Login";
-    Layout = null;
+ViewData["Title"] = "Login";
+Layout = null;
 }
 
-
 <html>
-    <head>
-        <link rel="stylesheet" href="/css/login.css" />
-    </head>
-    <body>
+<head>
+<link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
 
-        
-    <div class="logocontainer">
-        <a asp-controller="Home" asp-action="Index">
-                <img src="~/css/logo 2 new text.png" alt="" height="80">
-         </a>
-    </div>
-        
-    <form asp-controller="Account" method="post" asp-action="Account" class="login">
-        <h1>Login</h1>
-        <div class="inputFields">
-            <p class="logtext">Login to explore more great deals and features</p>
-            <label>Username</label>
-            <input type="text" placeholder="Username" name="username" class="input" required/>
-            <br>
-            <label>Password</label>
-            <input type="password" placeholder="Password" name="password" class="input" required />
-            <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Forgot Password?</a>
-            <input type="submit" name="submit" class="submit" />
-            <div class="signup">
-                <p>Don't already have account? </p>
-                <a asp-controller="Account" asp-action="SignUp">SignUp</a>
-            </div>
-            
-        </div>
-    </form>
+<div class="logocontainer">
+<a asp-controller="Home" asp-action="Index">
+<img src="~/css/logo 2 new text.png" alt="" height="80">
+</a>
+</div>
 
-    </body>
-    
+<form asp-controller="Account" asp-action="Login" method="post" class="login">
+<input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+<h1>Login</h1>
+<div class="inputFields">
+@if (TempData["Message"] is string message)
+{
+<p class="logtext">@message</p>
+}
+@if (ViewData["Error"] is string error)
+{
+<p class="logtext" style="color:#b00020;">@error</p>
+}
+<p class="logtext">Login to explore more great deals and features</p>
+<label>Username</label>
+<input type="text" placeholder="Username" name="username" class="input" autocomplete="username" required />
+<br>
+<label>Password</label>
+<input type="password" placeholder="Password" name="password" class="input" autocomplete="current-password" required />
+<a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Forgot Password?</a>
+<input type="submit" name="submit" class="submit" value="Login" />
+<div class="signup">
+<p>Don't already have account? </p>
+<a asp-controller="Account" asp-action="SignUp">SignUp</a>
+</div>
+
+</div>
+</form>
+
+</body>
+
 </html>
