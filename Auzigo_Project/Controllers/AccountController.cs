@@ -68,7 +68,24 @@ public IActionResult Account()
 {
 ViewData["Username"] = User.Identity?.Name;
 ViewData["DateJoined"] = User.FindFirst("joined")?.Value;
+var preferences = users.GetPreferences(CurrentUserId());
+ViewData["Budget"] = preferences.Budget;
+ViewData["PreferredAirline"] = preferences.PreferredAirline;
 return View();
+}
+
+[Authorize]
+[HttpPost, ValidateAntiForgeryToken]
+public IActionResult SavePreferences(string? budget, string? preferredAirline)
+{
+if (!users.TrySavePreferences(CurrentUserId(), budget, preferredAirline, out var error))
+{
+TempData["PreferencesError"] = error;
+return RedirectToAction(nameof(Account));
+}
+
+TempData["PreferencesMessage"] = "Preferences saved.";
+return RedirectToAction(nameof(Account));
 }
 
 [HttpPost, ValidateAntiForgeryToken]
@@ -77,4 +94,7 @@ public async Task<IActionResult> Logout()
 await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 return RedirectToAction("Index", "Home");
 }
+
+private long CurrentUserId() =>
+long.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : 0;
 }
