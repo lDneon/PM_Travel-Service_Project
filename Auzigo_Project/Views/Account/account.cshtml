@@ -21,11 +21,24 @@ Layout = null;
 <input type="text" name="joined" value="@ViewData["DateJoined"]" class="input" readonly />
 <label>Reset Password</label>
 <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Reset Password</a>
+</div>
+</form>
+<form asp-controller="Account" asp-action="SavePreferences" method="post" class="login">
+<div class="inputFields">
 <h2>Preferences</h2>
-<label>Budget</label>
-<input type="text" name="budget" value="" class="input" readonly />
+@if (TempData["PreferencesMessage"] is string savedMessage)
+{
+<p class="logtext">@savedMessage</p>
+}
+@if (TempData["PreferencesError"] is string preferencesError)
+{
+<p class="logtext" style="color:#b00020;">@preferencesError</p>
+}
+<label>Budget (USD)</label>
+<input type="text" name="budget" value="@ViewData["Budget"]" class="input" inputmode="decimal" placeholder="e.g. 1500" />
 <label>Preferred Airline</label>
-<input type="text" name="airline" value="" class="input" readonly />
+<input type="text" name="preferredAirline" value="@ViewData["PreferredAirline"]" class="input" maxlength="60" placeholder="e.g. Qantas" />
+<input type="submit" class="submit" value="Save preferences" />
 </div>
 </form>
 <form asp-controller="Account" asp-action="Logout" method="post" class="login">
