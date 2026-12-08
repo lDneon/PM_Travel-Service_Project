@@ -1,0 +1,62 @@
+@inject Auzigo.Services.RequestUtcDate RequestDate
+<form id="holiday-form" action="@Url.Content("~/api/holiday-recommendations")" method="get" class="holiday-form" aria-describedby="holiday-help">
+    <div class="filter-grid holiday-fields">
+        <div class="field">
+<label for="holiday-from">From</label>
+<input id="holiday-from" name="DepartureAirport" value="SYD" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="SYD" />
+</div>
+        <div class="field">
+<label for="holiday-to">To · optional</label>
+<input id="holiday-to" name="DestinationAirport" pattern="[A-Za-z]{3}" maxlength="3" placeholder="Surprise me" />
+</div>
+        <div class="field">
+<label for="holiday-date">Departure · UTC</label>
+<input id="holiday-date" name="DepartureDate" type="date" value="@RequestDate.Today.ToString("yyyy-MM-dd")" min="@RequestDate.Today.ToString("yyyy-MM-dd")" max="@RequestDate.Today.AddDays(365).ToString("yyyy-MM-dd")" required />
+</div>
+        <div class="field">
+<label for="holiday-budget">Budget · USD</label>
+<input id="holiday-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Any budget" />
+</div>
+    </div>
+    <details class="search-options">
+<summary>More preferences <span aria-hidden="true">+</span>
+</summary>
+<div class="filter-grid">
+        <div class="field">
+<label for="holiday-adults">Adults (1–4)</label>
+<input id="holiday-adults" name="AdultCount" type="number" value="1" min="1" max="4" required />
+</div>
+        <div class="field">
+<label for="holiday-children">Children (0–4)</label>
+<input id="holiday-children" name="ChildCount" type="number" value="0" min="0" max="4" required />
+</div>
+        <div class="field">
+<label for="holiday-trip">Trip</label>
+<select id="holiday-trip" name="TripType">
+<option value="OneWay">One-way</option>
+<option value="Roundtrip" disabled>Roundtrip</option>
+</select>
+</div>
+        <div class="field">
+<label for="holiday-airline">Airline</label>
+<input id="holiday-airline" name="PreferredAirline" maxlength="100" placeholder="Any airline" />
+</div>
+        <div class="field">
+<label for="holiday-stops">Maximum stops</label>
+<select id="holiday-stops" name="MaximumStops">
+<option value="">Any stops</option>@for(var s=0;s<=4;s++){<option value="@s">@s</option>}</select>
+</div>
+    </div>
+</details>
+    <div class="form-bottom">
+<p id="holiday-help" class="form-note">Personalised recommendations are currently unavailable. You can check availability here; destination is optional.</p>
+<button type="submit" class="button button-dark">Check recommendations <span aria-hidden="true">↗</span>
+</button>
+</div>
+    <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript>
+<p>Submitting opens the recommendation API response. Enable JavaScript to see results on this page.</p>
+</noscript>
+</form>
+<div id="holiday-results" class="recommendation-grid">
+</div>

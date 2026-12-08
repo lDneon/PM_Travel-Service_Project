@@ -1,0 +1,48 @@
+@inject Auzigo.Services.RequestUtcDate RequestDate
+<div class="destination-grid">
+    <a class="destination-card" asp-controller="Flights" asp-action="Search" asp-route-DepartureAirport="SYD" asp-route-DestinationAirport="LAX" asp-route-DepartureDate="@RequestDate.Today.ToString("yyyy-MM-dd")">
+<div class="destination-image">
+<img src="~/images/los-angeles.jpg" alt="The Hollywood sign above Los Angeles at sunset" loading="lazy" width="900" height="600" />
+<span class="destination-tag">THE WEST COAST</span>
+<span class="destination-arrow" aria-hidden="true">↗</span>
+</div>
+<div class="destination-caption">
+<div>
+<h3>Los Angeles</h3>
+<p>Sunlit days. Endless possibilities.</p>
+</div>
+<span>LAX</span>
+</div>
+<span class="card-action">Explore sample flights from Sydney →</span>
+</a>
+    <a class="destination-card" asp-controller="Flights" asp-action="Search" asp-route-DepartureAirport="SYD" asp-route-DestinationAirport="SFO" asp-route-DepartureDate="@RequestDate.Today.ToString("yyyy-MM-dd")">
+<div class="destination-image">
+<img src="~/images/san-francisco.jpg" alt="The Golden Gate Bridge overlooking San Francisco Bay" loading="lazy" width="900" height="600" />
+<span class="destination-tag">A DIFFERENT PERSPECTIVE</span>
+<span class="destination-arrow" aria-hidden="true">↗</span>
+</div>
+<div class="destination-caption">
+<div>
+<h3>San Francisco</h3>
+<p>Big ideas. Beautiful detours.</p>
+</div>
+<span>SFO</span>
+</div>
+<span class="card-action">Explore sample flights from Sydney →</span>
+</a>
+    <a class="destination-card" asp-controller="FlightsApi" asp-action="Search" asp-route-DepartureAirport="SYD" asp-route-DestinationAirport="JFK" asp-route-DepartureDate="@RequestDate.Today.AddDays(30).ToString("yyyy-MM-dd")">
+<div class="destination-image">
+<img src="~/images/new-york.jpg" alt="The Empire State Building and New York City skyline at sunset" loading="lazy" width="900" height="600" />
+<span class="destination-tag">THE CITY AWAITS</span>
+<span class="destination-arrow" aria-hidden="true">↗</span>
+</div>
+<div class="destination-caption">
+<div>
+<h3>New York</h3>
+<p>A thousand stories. Make one yours.</p>
+</div>
+<span>JFK</span>
+</div>
+<span class="card-action">Check live fares · provider availability required →</span>
+</a>
+</div>

@@ -1,0 +1,75 @@
+@model SearchFormViewModel
+@inject Auzigo.Services.RequestUtcDate RequestDate
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var criteria = Model.Criteria;
+    var today = RequestDate.Today.ToString("yyyy-MM-dd");
+    var lastDate = RequestDate.Today.AddDays(365).ToString("yyyy-MM-dd");
+    var live = Model.IsLiveSearch;
+    var stored = string.Equals(Configuration["Flights:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase);
+    var sampleNote = stored ? "Stored USD base fares, not live availability or party totals. Search a date present in the configured database. No booking through Auzigo." : "Fictional demo flights, not bookable offers. Try SYD → LAX today; sample flights cover UTC today and tomorrow. Fares are USD base fares, not party totals.";
+}
+<form id="flight-form" action="@Url.Action("Search", live ? "FlightsApi" : "Flights")" method="get" class="flight-form" data-flight-form data-live="@live.ToString().ToLowerInvariant()" data-sample-url="@Url.Action("Search", "Flights")" data-live-url="@Url.Action("Search", "FlightsApi")" data-sample-note="@sampleNote" aria-describedby="flight-help">
+    <div class="search-toolbar">
+        <div class="mode-switch" role="group" aria-label="Flight data source">
+<button type="button" data-search-mode="sample" aria-pressed="@((!live).ToString().ToLowerInvariant())">@(stored ? "Stored fares" : "Demo flights")</button>
+<button type="button" data-search-mode="live" aria-pressed="@live.ToString().ToLowerInvariant()">Live fares <span aria-hidden="true">↗</span>
+</button>
+</div>
+        <div class="trip-control">
+<label for="flight-trip">Trip</label>
+<select id="flight-trip" name="TripType">
+<option value="OneWay" selected="@(criteria.TripType == TripType.OneWay)">One-way</option>
+<option value="Roundtrip" disabled="@(!live)" selected="@(criteria.TripType == TripType.Roundtrip)">Roundtrip</option>
+</select>
+</div>
+    </div>
+    <div class="search-main">
+        <div class="field airport-field">
+<label for="flight-departure">From</label>
+<span class="field-hint">Departure airport</span>@Html.TextBox("DepartureAirport", criteria.DepartureAirport, new { id="flight-departure", required="required", pattern="[A-Za-z]{3}", maxlength="100", placeholder="City or code", autocomplete="off", data_airport_url=Url.Content("~/api/airports"), data_country="Australia", aria_autocomplete="list", aria_expanded="false", aria_controls="departure-options", role="combobox" })<ul id="departure-options" class="suggestions" role="listbox" aria-label="Departure airports" hidden>
+</ul>
+</div>
+        <button type="button" class="swap-button" aria-label="Swap departure and destination" title="Swap airports">⇄</button>
+        <div class="field airport-field">
+<label for="flight-destination">To</label>
+<span class="field-hint">Destination airport</span>@Html.TextBox("DestinationAirport", criteria.DestinationAirport, new { id="flight-destination", required="required", pattern="[A-Za-z]{3}", maxlength="100", placeholder="City or code", autocomplete="off", data_airport_url=Url.Content("~/api/airports"), data_country="United States", aria_autocomplete="list", aria_expanded="false", aria_controls="destination-options", role="combobox" })<ul id="destination-options" class="suggestions" role="listbox" aria-label="Destination airports" hidden>
+</ul>
+</div>
+        <div class="field">
+<label for="flight-date">Departure</label>
+<span class="field-hint">Date · UTC</span>@Html.TextBox("DepartureDate", criteria.DepartureDate?.ToString("yyyy-MM-dd"), new { id="flight-date", type="date", required="required", min=today, max=lastDate })</div>
+        <div class="field return-field" hidden="@(!live || criteria.TripType != TripType.Roundtrip)">
+<label for="flight-return">Return</label>
+<span class="field-hint">Date · UTC</span>@Html.TextBox("ReturnDate", criteria.ReturnDate?.ToString("yyyy-MM-dd"), new { id="flight-return", type="date", min=today, max=lastDate, disabled=(!live || criteria.TripType != TripType.Roundtrip) ? "disabled" : null })</div>
+        <button type="submit" class="button button-primary search-submit">Find flights <span aria-hidden="true">↗</span>
+</button>
+    </div>
+    <details class="search-options" open="@(criteria.Budget != null || criteria.PreferredAirline != null || criteria.MaximumStops != null || criteria.AdultCount != 1 || criteria.ChildCount != 0)">
+        <summary>Travellers & filters <span class="summary-detail">Make the journey yours</span>
+<span aria-hidden="true">+</span>
+</summary>
+        <div class="filter-grid">
+            <div class="field">
+<label for="flight-adults">Adults (1–10)</label>@Html.TextBox("AdultCount", criteria.AdultCount, new { id="flight-adults", type="number", min="1", max="10", required="required" })</div>
+            <div class="field">
+<label for="flight-children">Children (0–4)</label>@Html.TextBox("ChildCount", criteria.ChildCount, new { id="flight-children", type="number", min="0", max="4", required="required" })</div>
+            <div class="field">
+<label for="flight-budget">Budget · USD</label>@Html.TextBox("Budget", criteria.Budget, new { id="flight-budget", type="number", min="0.01", step="0.01", placeholder="Any budget" })</div>
+            <div class="field">
+<label for="flight-airline">Preferred airline</label>@Html.TextBox("PreferredAirline", criteria.PreferredAirline, new { id="flight-airline", maxlength="100", placeholder="Any airline", autocomplete="off", data_airline_url=Url.Content("~/api/airlines"), aria_autocomplete="list", aria_expanded="false", aria_controls="airline-options", role="combobox" })<ul id="airline-options" class="suggestions" role="listbox" aria-label="Airlines" hidden>
+</ul>
+</div>
+            <div class="field">
+<label for="flight-stops">Maximum stops</label>
+<select id="flight-stops" name="MaximumStops">
+<option value="">Any stops</option>@for(var s=0;s<=4;s++){<option value="@s" selected="@(criteria.MaximumStops == s)">@(s == 0 ? "Nonstop" : $"Up to {s}")</option>}</select>
+</div>
+        </div>
+    </details>
+    <p id="flight-help" class="form-note" data-source-note>@(live ? "Live fares depend on provider availability. Confirm the final price and traveller coverage with the seller." : sampleNote)</p>
+    <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript>
+<p class="form-note">The form works without JavaScript. Enter three-letter airport codes. Live mode switching requires JavaScript.</p>
+</noscript>
+</form>

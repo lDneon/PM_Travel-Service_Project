@@ -1,225 +1,80 @@
 @model Auzigo.Models.SearchResultsViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
-    ViewData["Title"] = "Flight search";
-    Layout = null;
-    var tripType = Context.Request.Query["TripType"].ToString();
-    var returnDate = Context.Request.Query["ReturnDate"].ToString();
-    var selectedStops = Convert.ToString(Model.Criteria.MaximumStops);
-    var airportUrl = Url.Content("~/api/airports");
+    ViewData["Title"] = "Find your way";
+    var stored = string.Equals(Configuration["Flights:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase);
+    var count = Model.IsLiveSearch ? Model.LiveFlights.Count : Model.Flights.Count;
+    var source = Model.IsLiveSearch ? "Live fares" : stored ? "Stored fares" : "Demo flights";
+    var form = new SearchFormViewModel(Model.Criteria, Model.IsLiveSearch);
 }
-<html>
-    <head>
-        <link rel="stylesheet" href="/css/search.css" />
-    </head>
-    <body>
-       <nav class="home-nav" aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-            </a>
-            <div class="home-links">
-                <a asp-controller="Home" asp-action="Index">Flights</a>
-            <a asp-controller="Home" asp-action="HolidayDestination" class="holidayback">Holiday destinations</a>
-                <a asp-controller="Account" asp-action="Login">Login</a>
-            </div>
-        </nav>
-        <h1>Flight search</h1>
-    @if (!Model.IsValidSearch)
-    {
-        <p>Search was not performed. Correct the submitted criteria below.</p>
-        <div asp-validation-summary="All"></div>
-    }
-    else if (Model.LiveError is not null)
-    {
-        <p role="alert">@Model.LiveError</p>
-    }
-    else
-    {
-        <p>Found @Model.LiveFlights.Count flights. Prices are indicative and may change.</p>
-    }
-@* Flat field names match the query contract. HTML helpers preserve even invalid raw
-   ModelState values (for example an unparseable date) and encode submitted text. *@
-
-    
-    <div class="auzigo-home">
-        <form class="row g-2 mb-3" asp-controller="FlightsApi" asp-action="Search" method="get">
-            <div class="search-wrapper">
-                <details class="travelers">
-                    <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
-                    <div class="traveler-fields">
-                        <div class="field">
-                            <label for="flight-adults">Adults (1–10)</label>
-                            <input id="flight-adults" name="AdultCount" type="number" min="1" max="10" value="@Model.Criteria.AdultCount" required />
-                        </div>
-                        <div class="field">
-                            <label for="flight-children">Children (0–4)</label>
-                            <input id="flight-children" name="ChildCount" type="number" min="0" max="4" value="@Model.Criteria.ChildCount" required />
-                        </div>
-                    </div>
-                </details>
-
-                <div class="search-fields">
-                    <div class="dropdown">
-                        <button type="button" class="dropbtn">
-                            <img src="~/css/icons/flight_takeoff_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                            <span class="dropbtn-label">Departure Airport</span>
-                        </button>
-                        <div class="dropdown-content">
-                            <div class="field">
-                                <label for="flight-departure">Departure airport</label>
-                                @Html.TextBox("DepartureAirport", Model.Criteria.DepartureAirport, new
-                                {
-                                    id = "flight-departure",
-                                    required = "required",
-                                    pattern = "[A-Za-z]{3}",
-                                    placeholder = "City or code, e.g. Sydney",
-                                    autocomplete = "off",
-                                    data_airport_url = airportUrl,
-                                    data_country = "Australia",
-                                    title = "Pick an airport from the list"
-                                })
-                                <ul class="airport-results" role="listbox"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dropdown">
-                        <button type="button" class="dropbtn">
-                            <img src="~/css/icons/flight_land_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                            <span class="dropbtn-label">Destination Airport</span>
-                        </button>
-                        <div class="dropdown-content">
-                            <div class="field">
-                                <label for="flight-destination">Destination airport</label>
-                                @Html.TextBox("DestinationAirport", Model.Criteria.DestinationAirport, new
-                                {
-                                    id = "flight-destination",
-                                    required = "required",
-                                    pattern = "[A-Za-z]{3}",
-                                    placeholder = "City or code, e.g. Los Angeles",
-                                    autocomplete = "off",
-                                    data_airport_url = airportUrl,
-                                    data_country = "United States",
-                                    title = "Pick an airport from the list"
-                                })
-                                <ul class="airport-results" role="listbox"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dropdown">
-                        <button type="button" class="dropbtn">
-                            <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                            <span class="dropbtn-label">Departure Date</span>
-                        </button>
-                        <div class="dropdown-content">
-                            <div class="field">
-                                <label for="flight-date">Departure date (UTC)</label>
-                                @Html.TextBox("DepartureDate", Model.Criteria.DepartureDate?.ToString("yyyy-MM-dd"),
-                                    new { id = "flight-date", type = "date", required = "required" })
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dropdown" id="return-dropdown" hidden>
-                        <button type="button" class="dropbtn">
-                            <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                            <span class="dropbtn-label">Return Date</span>
-                        </button>
-                        <div class="dropdown-content">
-                            <div class="field">
-                                <label for="flight-return">Return date (UTC)</label>
-                                <input id="flight-return" name="ReturnDate" type="date" value="@returnDate" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary search">Search</button>
-            </div>
-
-            <div class="filters">
-                <div class="field">
-                    <img src="~/css/icons/multiple_airports_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                    <select id="flight-trip" name="TripType">
-                        <option value="OneWay" selected="@(tripType != "Roundtrip")">One-way</option>
-                        <option value="Roundtrip" selected="@(tripType == "Roundtrip")">Roundtrip</option>
-                    </select>
-                </div>
-                <div class="field airline-field">
-                    <img src="~/css/icons/airlines_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                    @Html.TextBox("PreferredAirline", Model.Criteria.PreferredAirline, new
-                    {
-                        id = "flight-airline",
-                        placeholder = "Airline",
-                        maxlength = 100,
-                        autocomplete = "off",
-                        data_airline_url = Url.Content("~/api/airlines")
-                    })
-                    <ul class="airline-results" role="listbox"></ul>
-                </div>
-                <div class="field">
-                    <img src="~/css/icons/attach_money_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                    @Html.TextBox("Budget", Model.Criteria.Budget, new { id = "flight-budget", type = "number", min = "0.01", step = "0.01", placeholder = "Budget" })
-                </div>
-                <div class="field">
-                    <img src="~/css/icons/airline_stops_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                    <select id="flight-stops" name="MaximumStops">
-                        <option value="">Stops</option>
-                        @for (var stops = 0; stops <= 4; stops++)
-                        {
-                            <option value="@stops" selected="@(selectedStops == stops.ToString())">@stops</option>
-                        }
-                    </select>
-                </div>
-            </div>
-        </form>
-    </div>
-
-
-@if (Model.IsValidSearch && Model.LiveError is null)
+@section Styles { <link rel="stylesheet" href="~/css/search.css" asp-append-version="true" /> }
+<section class="shell results-intro">
+<span class="eyebrow">THE NEXT STEP STARTS HERE</span>
+<div>
+<span class="badge @(Model.IsLiveSearch ? "badge-live" : "badge-neutral")">@source</span>
+</div>
+    @if (Model.IsValidSearch) {<h1>@Model.Criteria.DepartureAirport.ToUpperInvariant()<span class="route-arrow" aria-hidden="true">@(Model.Criteria.TripType == TripType.Roundtrip ? "⇄" : "→")</span>@Model.Criteria.DestinationAirport.ToUpperInvariant()</h1>
+<p>@Model.Criteria.DepartureDate?.ToString("dddd d MMMM yyyy") · @Model.Criteria.AdultCount adult(s) · @Model.Criteria.ChildCount child(ren)</p>}
+    else {<h1>Let’s check the details.</h1>
+<p>Search was not performed. Correct the submitted criteria below.</p>
+<div asp-validation-summary="All" role="alert">
+</div>}
+</section>
+<div class="shell results-search">
+<partial name="_FlightSearchForm" model="form" />
+</div>
+<div class="shell results-layout">
+<section aria-label="Flight search results">
+@if (Model.IsValidSearch)
 {
-    @if (Model.LiveFlights.Count == 0)
+    @if (Model.LiveError != null)
     {
-        <p role="status">No flights found for those criteria. Try different dates or airports.</p>
+        <div class="empty-state">
+<span class="empty-symbol" aria-hidden="true">↗</span>
+<h2>A little turbulence.</h2>
+<p role="alert">@Model.LiveError</p>
+<a class="button button-primary" asp-controller="Home" asp-action="Index" asp-fragment="flight-search">Explore demo flights <span aria-hidden="true">↗</span>
+</a>
+</div>
     }
     else
     {
-        <h2>Flights</h2>
-        <p>Fares are per adult in USD and are not party totals.</p>
-        <div class="row g-3 wrapper">
-        @foreach (var flight in Model.LiveFlights)
+        <div class="results-heading">
+<h2>@count flight option@(count == 1 ? "" : "s")</h2>
+<p>Ordered by lowest fare</p>
+</div>
+        <p class="form-note" style="margin:0 0 18px">@if(Model.IsLiveSearch){<text>Found @count live flight options. Confirm the final price and traveller coverage with the seller.</text>}else{<text>Found @count matching @(stored ? "stored" : "sample") flights. Prices are USD base fares, not party totals. No live availability or booking.</text>}</p>
+        @if(count == 0)
         {
-                    <article class="col-12 col-md-6">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h3 class="h5">@flight.DepartureAirport @(flight.ReturnDepartureTime is null ? "to" : "⇄") @flight.DestinationAirport — @flight.Airline</h3>
-                                <p>
-                                    <strong>Outbound</strong><br />
-                                    @flight.DepartureTime.ToString("ddd d MMM, HH:mm") → @flight.ArrivalTime.ToString("ddd d MMM, HH:mm")
-                                    · @(flight.Stops == 0 ? "Direct" : $"{flight.Stops} stop(s)")
-                                </p>
-                                @if (flight.ReturnDepartureTime is not null)
-                                {
-                                    <p>
-                                        <strong>Return</strong><br />
-                                        @flight.ReturnDepartureTime.Value.ToString("ddd d MMM, HH:mm") → @flight.ReturnArrivalTime!.Value.ToString("ddd d MMM, HH:mm")
-                                        · @(flight.ReturnStops == 0 ? "Direct" : $"{flight.ReturnStops} stop(s)")
-                                    </p>
-                                }
-                                <p>
-                                    <strong>@flight.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @flight.Currency</strong>
-                                    @(flight.ReturnDepartureTime is null ? "one-way" : "round trip")
-                                </p>
-                                @if (!string.IsNullOrEmpty(flight.BookingUrl))
-                                {
-                                    <a href="@flight.BookingUrl" target="_blank" rel="noopener noreferrer">View deal</a>
-                                }
-                            </div>
-                        </div>
-                    </article>
+            <div class="empty-state">
+<span class="empty-symbol" aria-hidden="true">◎</span>
+<h2>A different route, perhaps?</h2>
+<p>@(Model.IsLiveSearch ? "No live flights matched these criteria." : stored ? "No stored flights matched these criteria." : "No sample flights matched these criteria.") Try a different date, a higher budget or fewer filters.</p>@if(!Model.IsLiveSearch && !stored){<p>For a demo, try SYD to LAX today with no filters.</p>}<a class="button button-outline" href="#flight-form">Adjust your search <span aria-hidden="true">↑</span>
+</a>
+</div>
         }
-        </div>
+        else
+        {
+            <div class="flight-list">
+            @if(Model.IsLiveSearch){foreach(var flight in Model.LiveFlights){<partial name="_LiveFlightCard" model="flight" />}}
+            else {foreach(var flight in Model.Flights){<partial name="_SampleFlightCard" model="flight" />}}
+            </div>
+        }
     }
 }
-        <script src="~/js/search-form.js" asp-append-version="true"></script>
-</body>
-</html>
+</section>
+<aside class="results-aside">
+<span class="eyebrow">A LITTLE CLARITY</span>
+<h2>Good to know<br />before you go.</h2>
+<ul>
+<li>All displayed prices are in US dollars.</li>
+<li>@(Model.IsLiveSearch ? "Live quotes are supplied by a third party. Check baggage, fees and passenger coverage with the seller." : "Demo and stored fares are not bookable offers or live availability.")</li>
+<li>Search dates use UTC. Flight times are shown as supplied, with time details on each card.</li>
+<li>Auzigo helps you plan. Reservations are made with the airline or seller.</li>
+</ul>
+<a class="text-link" asp-controller="Footer" asp-action="Help">Planning help <span aria-hidden="true">↗</span>
+</a>
+</aside>
+</div>
+@section Scripts { <script src="~/js/search-form.js" asp-append-version="true" defer>
+</script> }

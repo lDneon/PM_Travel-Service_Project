@@ -1,34 +1,14 @@
-﻿﻿@{
-ViewData["Title"] = "Account";
-Layout = null;
-}
-<html>
-    <head>
-        <link rel="stylesheet" href="/css/login.css" />
-    </head>
-    <body> 
-    <div class="logocontainer">
-        <a asp-controller="Home" asp-action="Index">
-            <img src="~/css/logo 2 new text.png" alt="" height="80">
-        </a>
-    </div>
-        <form method="" action="" class="login">
-        <h1>Welcome</h1>
-        <div class="inputFields">
-            <label>Name</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Email</label>
-            <input type="email" name="name" value="" class="input" readonly />
-            <label>Date Joined</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Reset Password</label>
-            <a asp-controller="Account" asp-action="ForgotPassword" class="forgot">Reset Password</a>
-            <h2>Preferences</h2>
-            <label>Budget</label>
-            <input type="text" name="name" value="" class="input" readonly />
-            <label>Preferred Airline</label>
-            <input type="text" name="name" value="" class="input" readonly />
-        </div>
-        </form>
-    </body>
-</html>
+@{ ViewData["Title"] = "Explore without an account"; }
+<section class="account-panel">
+<span class="eyebrow">OPEN TO A LITTLE POSSIBILITY</span>
+<h1>Make room for a new adventure.</h1>
+<p>There is no signed-in account or saved profile in this academic release. Flight search is open to everyone.</p>
+<span class="badge badge-neutral">Accounts · not available</span>
+<br />
+<a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="flight-search">Find your next flight <span aria-hidden="true">↗</span>
+</a>
+<div class="account-links">
+<a asp-controller="Footer" asp-action="Help">How Auzigo works</a>
+<a asp-controller="Home" asp-action="Privacy">Privacy</a>
+</div>
+</section>

@@ -1,0 +1,55 @@
+@model Auzigo.Services.LiveFlight
+@using System.Globalization
+@{ var safeLink = Uri.TryCreate(Model.BookingUrl, UriKind.Absolute, out var booking) && (booking.Scheme == "https" || booking.Scheme == "http"); }
+<article class="flight-card">
+    <div class="flight-card-top">
+<span class="airline-mark" aria-hidden="true">↗</span>
+<h3>@(string.IsNullOrWhiteSpace(Model.Airline) ? "Airline details from seller" : Model.Airline)</h3>
+<span class="badge badge-live">@(Model.ReturnDepartureTime == null ? "One-way" : "Roundtrip")</span>
+</div>
+    <div class="flight-itinerary">
+        <div>
+<div class="flight-time">@Model.DepartureTime.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DepartureAirport</span>
+<span class="flight-date">@Model.DepartureTime.ToString("d MMM")</span>
+</div>
+        <div class="flight-line">
+<span>Outbound</span>
+<div class="line">
+</div>
+<span>@(Model.Stops == 0 ? "Nonstop" : $"{Model.Stops} stop(s)")</span>
+</div>
+        <div>
+<div class="flight-time">@Model.ArrivalTime.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DestinationAirport</span>
+<span class="flight-date">@Model.ArrivalTime.ToString("d MMM")</span>
+</div>
+        <div class="flight-price">
+<strong>@Model.Price.ToString("0.00", CultureInfo.InvariantCulture) @Model.Currency</strong>
+<small>Provider quote · verify with seller</small>@if(safeLink){<a href="@Model.BookingUrl" target="_blank" rel="noopener noreferrer">View deal ↗</a>}</div>
+    </div>
+    @if(Model.ReturnDepartureTime is {} back && Model.ReturnArrivalTime is {} arrival){<div class="flight-return">
+<div class="flight-itinerary">
+<div>
+<div class="flight-time">@back.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DestinationAirport</span>
+<span class="flight-date">@back.ToString("d MMM")</span>
+</div>
+<div class="flight-line">
+<span>Return</span>
+<div class="line">
+</div>
+<span>@(Model.ReturnStops == 0 ? "Nonstop" : $"{Model.ReturnStops} stop(s)")</span>
+</div>
+<div>
+<div class="flight-time">@arrival.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DepartureAirport</span>
+<span class="flight-date">@arrival.ToString("d MMM")</span>
+</div>
+</div>
+</div>}
+    <details>
+<summary>Before you book</summary>
+<p>Flight times are supplied by the provider. Check time zones, passenger coverage, baggage, fees and final availability on the seller’s website. Auzigo does not collect payment or issue tickets.</p>
+</details>
+</article>

@@ -7,4 +7,5 @@ public class SearchResultsViewModel
     public bool IsValidSearch { get; init; }
     public IReadOnlyList<Auzigo.Services.LiveFlight> LiveFlights { get; set; } = Array.Empty<Auzigo.Services.LiveFlight>();
     public string? LiveError { get; set; }
+    public bool IsLiveSearch { get; init; }
 }

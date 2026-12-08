@@ -13,30 +13,14 @@ export function holidayErrorMessage(error) {
 export function initializeHome(document, window, recommend = recommendHolidays) {
     const flightForm = document.querySelector('#flight-form');
     const holidayForm = document.querySelector('#holiday-form');
-    if (!flightForm || !holidayForm) return;
-    // Reveal invalid traveler fields before the browser attempts to focus them.
-    for (const form of [flightForm, holidayForm]) {
+    // Each page owns its form; recommendation wiring must not depend on a flight form.
+    for (const form of [flightForm, holidayForm].filter(Boolean)) {
         form.addEventListener('invalid', event => {
             const details = event.target.closest('details');
             if (details) details.open = true;
         }, true);
-        form.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                const details = event.target.closest('details');
-                if (details?.open) {
-                    details.open = false;
-                    details.querySelector('summary').focus();
-                }
-            }
-        });
     }
-    flightForm.addEventListener('submit', () => {
-        flightForm.querySelector('[role="status"]').textContent = 'Searching sample flights…';
-    });
-    window.addEventListener('pageshow', () => {
-        flightForm.querySelector('[role="status"]').textContent = '';
-    });
-
+    if (!holidayForm) return;
     const button = holidayForm.querySelector('button[type="submit"]');
     const status = holidayForm.querySelector('[role="status"]');
     const results = document.querySelector('#holiday-results');

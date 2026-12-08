@@ -1,50 +1,22 @@
-﻿@{
-    ViewData["Title"] = "Careers";
-    ViewData["HomePage"] = true;
-}
-
-
-<html>
-<head>
-    <link rel="stylesheet" href="/css/contact.css" />
-    <link rel="stylesheet" href="/css/about.css" />
-</head>
-<body>
-    <div class="auzigo-home">
-        <nav class="home-nav" aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-            </a>
-            <div class="home-links">
-                <a asp-controller="Home" asp-action="Index">Flights</a>
-                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
-                <a asp-controller="Account" asp-action="Login">Login</a>
-            </div>
-        </nav>
-
-        <header>
-            <h1>Want to join the team?</h1>
-        </header>
-        <div class="bodywrappper">
-            <div class="info">
-                <h2>Careers</h2>
-                <p>AuziGo offers a wide range careers and posistions to help our clients ease their travels</p>
-                
-            </div>
-        </div>
-        <div class="container">
-            <div class="aboutrow row3">
-                <div class="imgcontainer">
-                    <a asp-controller="Footer" asp-action="ContactUs" class="linkbtn">Contact Us</a>
-                </div>
-                <div class="rowcontent">
-                    <h2>Contact us </h2>
-                    <p>and we will respond about the careers</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</body>
-
-</html>
+@{ ViewData["Title"] = "People behind the journey"; }
+<section class="shell page-intro">
+<span class="eyebrow">MADE THROUGH COLLABORATION</span>
+<h1>Different perspectives.<br />
+<em>A shared direction.</em>
+</h1>
+<p>Auzigo brings together design, engineering, data and project management in one academic travel-planning project.</p>
+</section>
+<section class="shell content-grid section-space">
+<div class="prose">
+<h2>Curiosity is a good starting point.</h2>
+<p>We’re learning how to turn a real planning challenge into a clear, useful experience: understanding traveller needs, working with data, designing interfaces and testing the details.</p>
+<p>This project is not currently recruiting and has no open employment opportunities. This page describes the collaboration behind the work; it does not collect applications or personal information.</p>
+<a class="text-link" asp-controller="Footer" asp-action="AboutUs">Get to know Auzigo <span aria-hidden="true">↗</span>
+</a>
+</div>
+<aside class="aside-card">
+<span class="eyebrow">OUR APPROACH</span>
+<h2>Ask thoughtfully.<br />Build carefully.<br />Keep learning.</h2>
+<p>A good journey starts with a team willing to take the next step together.</p>
+</aside>
+</section>

@@ -1,355 +1,89 @@
 @inject Auzigo.Services.RequestUtcDate RequestDate
 @{
-    ViewData["Title"] = "Find your flight";
-    ViewData["HomePage"] = true;
-    var today = RequestDate.Today.ToString("yyyy-MM-dd");
-    var lastDate = RequestDate.Today.AddDays(365).ToString("yyyy-MM-dd");
+    ViewData["Title"] = "Your next chapter starts here";
+    var searchForm = new SearchFormViewModel(new SearchCriteria { DepartureAirport = "SYD", DestinationAirport = "LAX", DepartureDate = RequestDate.Today });
 }
-@section Styles {
-    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
-}
-<!--Top Nav Bar-->
-<div class="auzigo-home">
-    <nav class="home-nav" aria-label="Main navigation">
-        <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-            <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-        </a>
-        <div class="home-links">
-            <a asp-controller="Home" asp-action="Index">Flights</a>
-            <a asp-controller="Home" asp-action="HolidayDestination" class="holidayback">Holiday destinations</a>
-            <a asp-controller="Account" asp-action="Login">Login</a>
-        </div>
-    </nav>
-    <!--Body content-->
-    <section class="home-hero" aria-labelledby="home-title">
-        <!--Home heading-->
-        <h1 id="home-title">AuziGo</h1>
-        <!--Home paragraph below-->
-        <p class="hero-intro">Find your next journey from Australia to the United States.</p>
-
-        <!--Home page card for flight searching-->
-        <section class="searchbar" id="flight-search" aria-labelledby="flight-title">
-            <!--subheadings-->
-            <h2 id="flight-title">Find a flight</h2>
-            <p id="flight-help">Search fictional sample flights. No live availability or booking; sample flights cover UTC today and tomorrow.</p>
-            <!--whole form-->
-            <form id="flight-form" asp-controller="FlightsApi" asp-action="Search" method="get" aria-describedby="flight-help" data-search-kind="flight">
-                <!--Traveler box-->
-                <div class="search-wrapper">
-                    <details class="travelers">
-                        <summary><img src="~/css/icons/person_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />Travelers</summary>
-                        <div class="traveler-fields">
-                            <div class="field">
-                                <label for="flight-adults">Adults (1–10)</label>
-                                <input id="flight-adults" name="AdultCount" type="number" min="1" max="10" value="1" required />
-                            </div>
-                            <div class="field">
-                                <label for="flight-children">Children (0–4)</label>
-                                <input id="flight-children" name="ChildCount" type="number" min="0" max="4" value="0" required />
-                            </div>
-                        </div>
-                    </details>
-                    <!--search_fields-->
-                    <div class="search-fields">
-                        <div class="dropdown">
-                            <button type="button" class="dropbtn">
-                                <img src="~/css/icons/flight_takeoff_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                                <span class="dropbtn-label">Departure Airport</span>
-                            </button>
-                            <div class="dropdown-content">
-                                <div class="field">
-                                    <label for="flight-departure">Departure airport</label>
-                                    <input id="flight-departure" name="DepartureAirport" required pattern="[A-Za-z]{3}"
-                                           placeholder="City or code, e.g. Sydney" autocomplete="off"
-                                           data-airport-url="@Url.Content("~/api/airports")"
-                                           title="Pick an airport from the list" />
-                                    <ul class="airport-results" role="listbox"></ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="dropdown">
-                            <button type="button" class="dropbtn">
-                                <img src="~/css/icons/flight_land_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                                <span class="dropbtn-label">Destination Airport</span>
-                            </button>
-                            <div class="dropdown-content">
-                                <div class="field">
-                                    <label for="flight-destination">Destination airport</label>
-                                    <input id="flight-destination" name="DestinationAirport" required pattern="[A-Za-z]{3}"
-                                           placeholder="City or code, e.g. Los Angeles" autocomplete="off"
-                                           data-airport-url="@Url.Content("~/api/airports")"
-                                           title="Pick an airport from the list" />
-                                    <ul class="airport-results" role="listbox"></ul>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="dropdown">
-                            <button type="button" class="dropbtn">
-                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                                <span class="dropbtn-label">Departure Date</span>
-                            </button>
-                            <div class="dropdown-content">
-                                <div class="field">
-                                    <label for="flight-date">Departure date (UTC)</label>
-                                    <input id="flight-date" name="DepartureDate" type="date" required min="@today" max="@lastDate" value="@today" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="dropdown" id="return-dropdown" hidden>
-                            <button type="button" class="dropbtn">
-                                <img src="~/css/icons/calendar_month_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" />
-                                <span class="dropbtn-label">Return Date</span>
-                            </button>
-                            <div class="dropdown-content">
-                                <div class="field">
-                                    <label for="flight-return">Return date (UTC)</label>
-                                    <input id="flight-return" name="ReturnDate" type="date"
-                                           min="@today" max="@lastDate" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="search" type="submit">Search</button>
-                </div>
-                <!--Filters-->
-                <div class="filters">
-                    <div class="field">
-                        <img src="~/css/icons/multiple_airports_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                        <select id="flight-trip" name="TripType">
-                            <option value="OneWay">One-way</option>
-                            <option value="Roundtrip">Roundtrip</option>
-                        </select>
-                    </div>
-                    <div class="field airline-field">
-                        <img src="~/css/icons/airlines_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                        <input id="flight-airline" name="PreferredAirline" maxlength="100" placeholder="Airline"
-                               autocomplete="off" data-airline-url="@Url.Content("~/api/airlines")" />
-                        <ul class="airline-results" role="listbox"></ul>
-                    </div>
-                    <div class="field">
-                        <img src="~/css/icons/attach_money_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                        <input id="flight-budget" name="Budget" type="number" min="0.01" step="0.01" placeholder="Budget" />
-                    </div>
-                    <div class="field">
-                        <img src="~/css/icons/airline_stops_50dp_000000_FILL0_wght400_GRAD0_opsz48.png" width="30" height="30" />
-                        <select id="flight-stops" name="MaximumStops">
-                            <option value="">Stops</option>
-                            @for (var stops = 0; stops <= 4; stops++)
-                            {
-                                <option value="@stops">@stops</option>
-                            }
-                        </select>
-                    </div>
-                </div>
-
-                <p class="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
-            </form>
-        </section>
-    </section>
-    <script>
-            const dropdowns = document.querySelectorAll('.dropdown');
-
-            function formatDate(iso) {
-                // "2026-11-28" -> "28 Nov 2026" (UTC so the day never shifts)
-                return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-AU', {
-                    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
-                });
-            }
-
-            dropdowns.forEach(dropdown => {
-                const btn = dropdown.querySelector('.dropbtn');
-                const content = dropdown.querySelector('.dropdown-content');
-                const label = btn.querySelector('.dropbtn-label');
-                const input = content.querySelector('input');
-                const list = content.querySelector('.airport-results');
-                const isAirport = !!input.dataset.airportUrl;
-                const defaultText = label.textContent.trim();
-
-                function updateLabel() {
-                    const value = input.value.trim();
-                    if (!value) {
-                        label.textContent = defaultText;
-                        btn.classList.remove('has-value');
-                        return;
-                    }
-                    label.textContent = input.type === 'date'
-                        ? formatDate(value)
-                        : (input.dataset.display || value);
-                    btn.classList.add('has-value');
-                }
-
-                // ---- airport autocomplete ----
-                let timer, controller, items = [];
-
-                function pick(a) {
-                    input.value = a.iata;
-                    input.dataset.display = `${a.city} (${a.iata})`;
-                    list.innerHTML = '';
-                    items = [];
-                    updateLabel();
-                    content.classList.remove('show');
-                }
-
-                function render() {
-                    list.innerHTML = '';
-                    items.forEach(a => {
-                        const li = document.createElement('li');
-                        li.setAttribute('role', 'option');
-                        const strong = document.createElement('strong');
-                        strong.textContent = a.iata;
-                        li.append(strong, ` ${a.city}, ${a.country} – ${a.name}`);
-                        li.addEventListener('click', () => pick(a));
-                        list.appendChild(li);
-                    });
-                }
-
-                async function searchAirports() {
-                    const q = input.value.trim();
-                    if (q.length < 2) { items = []; render(); return; }
-                    controller?.abort();
-                    controller = new AbortController();
-                    const params = new URLSearchParams({ q, country: input.dataset.country || '' });
-                    try {
-                        const res = await fetch(`${input.dataset.airportUrl}?${params}`, { signal: controller.signal });
-                        items = await res.json();
-                        render();
-                    } catch (e) {
-                        if (e.name !== 'AbortError') { items = []; render(); }
-                    }
-                }
-
-                // open/close
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.dropdown-content.show').forEach(other => {
-                        if (other !== content) other.classList.remove('show');
-                    });
-                    content.classList.toggle('show');
-                    if (content.classList.contains('show')) input.focus();
-                });
-
-                if (isAirport) {
-                    input.addEventListener('input', () => {
-                        delete input.dataset.display;   // user is typing again
-                        clearTimeout(timer);
-                        timer = setTimeout(searchAirports, 150);
-                    });
-                } else {
-                    input.addEventListener('input', updateLabel);
-                    input.addEventListener('change', () => {
-                        updateLabel();
-                        content.classList.remove('show');
-                    });
-                }
-
-                // Enter picks the top suggestion instead of submitting the form
-                input.addEventListener('keydown', e => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (isAirport && items.length) pick(items[0]);
-                        else { updateLabel(); content.classList.remove('show'); }
-                    }
-                });
-
-                updateLabel();
-            });
-
-            // close everything when clicking outside a dropdown
-            document.addEventListener('click', (e) => {
-                if (!e.target.closest('.dropdown')) {
-                    document.querySelectorAll('.dropdown-content.show').forEach(c => c.classList.remove('show'));
-                }
-            });
-
-            // ---- Roundtrip ----
-            const trip = document.getElementById('flight-trip');
-            const returnDropdown = document.getElementById('return-dropdown');
-            const returnInput = document.getElementById('flight-return');
-            const departInput = document.getElementById('flight-date');
-
-            function syncTripType() {
-                const isRound = trip.value === 'Roundtrip';
-                returnDropdown.hidden = !isRound;
-                returnInput.required = isRound;
-                returnInput.disabled = !isRound;   // one-way searches don't send ReturnDate
-                if (!isRound) {
-                    returnInput.value = '';
-                } else if (!returnInput.value) {
-                    returnInput.value = departInput.value;
-                }
-                returnInput.dispatchEvent(new Event('input')); // refresh the button label
-            }
-
-            function syncReturnMin() {
-                returnInput.min = departInput.value;
-                if (returnInput.value && returnInput.value < departInput.value) {
-                    returnInput.value = departInput.value;
-                    returnInput.dispatchEvent(new Event('input'));
-                }
-            }
-
-            trip.addEventListener('change', syncTripType);
-            departInput.addEventListener('change', syncReturnMin);
-            syncTripType();
-            syncReturnMin();
-            // ---- Airline autocomplete ----
-            const airlineInput = document.getElementById('flight-airline');
-            const airlineList = airlineInput.parentElement.querySelector('.airline-results');
-            let airlineTimer, airlineController, airlineItems = [];
-
-            function pickAirline(a) {
-                airlineInput.value = a.name;
-                airlineItems = [];
-                airlineList.innerHTML = '';
-            }
-
-            function renderAirlines() {
-                airlineList.innerHTML = '';
-                airlineItems.forEach(a => {
-                    const li = document.createElement('li');
-                    li.setAttribute('role', 'option');
-                    const code = a.iata || a.icao;
-                    const strong = document.createElement('strong');
-                    strong.textContent = a.name;
-                    li.append(strong, code ? ` (${code})` : '', a.country ? ` – ${a.country}` : '');
-                    li.addEventListener('mousedown', e => { e.preventDefault(); pickAirline(a); });
-                    airlineList.appendChild(li);
-                });
-            }
-
-            async function searchAirlines() {
-                const q = airlineInput.value.trim();
-                if (q.length < 2) { airlineItems = []; renderAirlines(); return; }
-                airlineController?.abort();
-                airlineController = new AbortController();
-                try {
-                    const res = await fetch(`${airlineInput.dataset.airlineUrl}?q=${encodeURIComponent(q)}`,
-                        { signal: airlineController.signal });
-                    airlineItems = await res.json();
-                    renderAirlines();
-                } catch (e) {
-                    if (e.name !== 'AbortError') { airlineItems = []; renderAirlines(); }
-                }
-            }
-
-            airlineInput.addEventListener('input', () => {
-                clearTimeout(airlineTimer);
-                airlineTimer = setTimeout(searchAirlines, 150);
-            });
-
-            // Enter picks the top suggestion while the list is open; otherwise it submits as normal
-            airlineInput.addEventListener('keydown', e => {
-                if (e.key === 'Enter' && airlineItems.length) {
-                    e.preventDefault();
-                    pickAirline(airlineItems[0]);
-                } else if (e.key === 'Escape') {
-                    airlineItems = []; renderAirlines();
-                }
-            });
-
-            airlineInput.addEventListener('blur', () => { airlineItems = []; renderAirlines(); });
-    </script>
+@section Styles { <link rel="stylesheet" href="~/css/search.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" /> }
+<section class="home-hero">
+    <img class="hero-photo" src="~/images/coast-hero.jpg" alt="Australian coastline with a sweeping beach and a city skyline" fetchpriority="high" />
+    <div class="hero-overlay">
 </div>
+    <div class="shell hero-copy">
+<span class="eyebrow light">
+<span class="status-dot">
+</span> BIG JOURNEYS. THOUGHTFULLY PLANNED.</span>
+<h1>Your next chapter<br />starts <em>over there.</em>
+</h1>
+<p>From your favourite corner of Australia<br class="desktop-break" /> to somewhere unforgettable in the United States.</p>
+<a class="hero-link" href="#flight-search">Let’s find your way <span aria-hidden="true">↓</span>
+</a>
+</div>
+    <div class="hero-caption">
+<span aria-hidden="true">◎</span> A fresh perspective starts at home.</div>
+</section>
+<section id="flight-search" class="shell search-section" aria-labelledby="search-title">
+    <div class="search-panel">
+<div class="panel-heading">
+<h2 id="search-title">Where are we heading?</h2>
+<span class="small-label">YOUR JOURNEY, YOUR WAY</span>
+</div>
+<partial name="_FlightSearchForm" model="searchForm" />
+</div>
+</section>
+<div class="shell trust-strip">
+<span>
+<b aria-hidden="true">◈</b> Australian beginnings. American adventures.</span>
+<span>
+<b aria-hidden="true">◎</b> Clear prices in USD</span>
+<span>
+<b aria-hidden="true">↗</b> More ways to explore</span>
+</div>
+<section class="shell section-space" aria-labelledby="destinations-title">
+    <div class="section-heading">
+<div>
+<span class="eyebrow">FOLLOW YOUR CURIOSITY</span>
+<h2 id="destinations-title">A place for your next story.</h2>
+</div>
+<a class="text-link" asp-controller="Home" asp-action="HolidayDestination">Explore destinations <span aria-hidden="true">↗</span>
+</a>
+</div>
+    <partial name="_DestinationCards" />
+</section>
+<section class="shell section-space">
+<div class="journey-banner">
+<div class="journey-art" aria-hidden="true">
+<span>SYD</span>
+<svg viewBox="0 0 300 100">
+<path d="M10 70 Q150 -40 290 70" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+<path d="m145 17 20 4-20 6 3-5z" fill="currentColor"/>
+</svg>
+<span>YOU,<br />SOMEWHERE NEW.</span>
+</div>
+<div>
+<span class="eyebrow">LESS GUESSWORK. MORE GOING.</span>
+<h2>Great trips start<br />with a little clarity.</h2>
+<p>Compare routes, narrow your budget and find a flight that fits. We make the first step feel a little simpler.</p>
+<a class="button button-dark" asp-controller="Footer" asp-action="Help">Plan with confidence <span aria-hidden="true">↗</span>
+</a>
+</div>
+</div>
+</section>
+<section class="shell section-space holiday-section" aria-labelledby="holiday-title">
+<div class="section-heading">
+<div>
+<span class="eyebrow">LEAVE ROOM FOR POSSIBILITY</span>
+<h2 id="holiday-title">Let the destination find you.</h2>
+<p>Have a date and a budget, but an open mind? Start here.</p>
+</div>
+<span class="badge badge-neutral">Recommendations · coming soon</span>
+</div>
+<div class="surface">
+<partial name="_HolidaySearchForm" />
+</div>
+</section>
 @section Scripts {
-    <script type="module" src="~/js/home.js" asp-append-version="true"></script>
+    <script src="~/js/search-form.js" asp-append-version="true" defer>
+</script>
+    <script type="module" src="~/js/home.js" asp-append-version="true">
+</script>
 }

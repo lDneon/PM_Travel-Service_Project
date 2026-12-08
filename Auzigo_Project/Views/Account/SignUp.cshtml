@@ -1,35 +1,14 @@
-﻿﻿@{
-    ViewData["Title"] = "SignUp";
-    Layout = null;
-}
-
-
-<html>
-<head>
-    <link rel="stylesheet" href="/css/login.css" />
-</head>
-<body>
-
-    <div class="logocontainer">
-        <a asp-controller="Home" asp-action="Index">
-            <img src="~/css/logo 2 new text.png" alt="" height="80">
-        </a>
-    </div>
-
-    <form method="" action="" class="login">
-        <h1>SignUp</h1>
-        <div class="inputFields">
-            <label>Username</label>
-            <input type="text" placeholder="Username" name="username" class="input" required />
-            <br>
-            <label>Password</label>
-            <input type="password" placeholder="Password" name="password" class="input" required />
-
-            <input type="submit" name="submit" class="submit" />
-
-        </div>
-    </form>
-
-</body>
-
-</html>
+@{ ViewData["Title"] = "Explore without an account"; }
+<section class="account-panel">
+<span class="eyebrow">OPEN TO A LITTLE POSSIBILITY</span>
+<h1>Your next journey starts here.</h1>
+<p>Account creation is not available in this academic release. You can still explore flight options without registering.</p>
+<span class="badge badge-neutral">Accounts · not available</span>
+<br />
+<a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="flight-search">Find your next flight <span aria-hidden="true">↗</span>
+</a>
+<div class="account-links">
+<a asp-controller="Footer" asp-action="Help">How Auzigo works</a>
+<a asp-controller="Home" asp-action="Privacy">Privacy</a>
+</div>
+</section>

@@ -1,45 +1,51 @@
-﻿@{
-    ViewData["Title"] = "Help";
-    ViewData["HomePage"] = true;
-}
-<html>
-<head>
-    <link rel="stylesheet" href="/css/contact.css" />
-</head>
-<body>
-    <div class="auzigo-home">
-        <nav class="home-nav" aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-            </a>
-            <div class="home-links">
-                <a asp-controller="Home" asp-action="Index">Flights</a>
-                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
-                <a asp-controller="Account" asp-action="Login">Login</a>
-            </div>
-        </nav>
-
-        <header>
-            <h1>Need any Help?</h1>
-        </header>
-        <div class="bodywrappper">
-            <div class="info">
-                <h2>Have any questions contact us</h2>
-                <h3>Contact Information</h3>
-                <div>
-                    <label>Email:</label>
-                    <p>auziogo@outlook.net</p><br>
-                </div>
-                <div>
-                    <label>Phone:</label>
-                    <p>123-456-6789</p><br>
-                </div>
-                <div>
-                    <label>Business Hours:</label>
-                    <p>Monday - Sunday 8:00am - 8:00pm EDT</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+@{ ViewData["Title"] = "A little help for the journey"; }
+<section class="shell page-intro">
+<span class="eyebrow">TRAVEL WITH A LITTLE MORE CLARITY</span>
+<h1>A few good answers.<br />
+<em>A better beginning.</em>
+</h1>
+<p>Everything you need to get started with Auzigo.</p>
+</section>
+<section class="shell content-grid section-space">
+<div class="faq-list">
+<details open>
+<summary>How do I try the flight search?</summary>
+<p>Choose Demo flights, enter SYD as the departure and LAX as the destination, and select today’s date. You’ll see fictional options that you can filter by budget, airline and stops. Samples cover UTC today and tomorrow; not every route has sample flights.</p>
+</details>
+<details>
+<summary>What is the difference between demo and live fares?</summary>
+<p>Demo flights are fictional and cannot be booked. Live fares come from an external provider when that connection is available. The provider or seller confirms the final price, passenger coverage, baggage and availability.</p>
+</details>
+<details>
+<summary>Which currency are prices in?</summary>
+<p>Prices are shown in US dollars (USD). Demo and stored prices are base fares, not a price for your entire party. Live quotes follow the provider’s pricing; verify what is included with the seller.</p>
+</details>
+<details>
+<summary>Can I search for a roundtrip?</summary>
+<p>Roundtrip search is available in Live fares mode when the provider is connected. Demo and stored searches currently support one-way itineraries. You’ll need a return date for a live roundtrip.</p>
+</details>
+<details>
+<summary>Why do some dates have no results?</summary>
+<p>Demo data only covers selected routes today and tomorrow in UTC. A stored database has its own fixed itinerary dates. Live availability changes, and your filters may remove all matching options.</p>
+</details>
+<details>
+<summary>Do I need an account?</summary>
+<p>No. You can explore flights without signing in. Account creation, saved preferences and password recovery are not available in this academic release. Please do not send passwords or payment details.</p>
+</details>
+<details>
+<summary>Are personalised holiday recommendations available?</summary>
+<p>Not yet. The destination pages offer inspiration, but personalised recommendation searches currently display an unavailable message. They do not invent recommendations or guarantee holiday fares.</p>
+</details>
+<details>
+<summary>Can I book or cancel a ticket here?</summary>
+<p>Auzigo is a planning tool, not a booking service. For a live offer, use View deal to continue to the seller’s website. Booking, cancellation and refund questions belong with the airline or seller.</p>
+</details>
+</div>
+<aside class="aside-card">
+<span class="eyebrow">READY WHEN YOU ARE</span>
+<h2>Try a little<br />exploration.</h2>
+<p>The demo works without an account or a live flight connection.</p>
+<a class="button button-dark" asp-controller="Home" asp-action="Index" asp-fragment="flight-search">Try the search <span aria-hidden="true">↗</span>
+</a>
+</aside>
+</section>

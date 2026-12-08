@@ -1,65 +1,76 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var holiday = action == "HolidayDestination";
+    var flight = controller is "Flights" or "FlightsApi" || (controller == "Home" && action == "Index");
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Auzigo</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Auzigo helps Australian travellers explore flight options and plan their next journey to the United States." />
+    <meta name="theme-color" content="#102c35" />
+    <title>@ViewData["Title"] — Auzigo</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/auzigo-mark.svg" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Auzigo.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="@(ViewData["HomePage"] is true ? "home-page" : "")">
-    <a class="visually-hidden-focusable" href="#main-content">Skip to content</a>
-    @if (ViewData["HomePage"] is not true)
-    {
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Auzigo</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index" aria-label="Auzigo home">
+<span class="brand-symbol" aria-hidden="true">↗</span>auzigo<span class="brand-dot">.</span>
+</a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu <span aria-hidden="true">☰</span>
+</button>
+            <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index" class="@(flight ? "active" : "")" aria-current="@(flight ? "page" : null)">Flights</a>
+                <a asp-controller="Home" asp-action="HolidayDestination" class="@(holiday ? "active" : "")" aria-current="@(holiday ? "page" : null)">Destinations</a>
+                <a asp-controller="Footer" asp-action="AboutUs">Our story</a>
+                <a asp-controller="Footer" asp-action="Help" class="nav-help">Travel help <span aria-hidden="true">↗</span>
+</a>
+            </nav>
+        </div>
     </header>
-    }
-    <div class="@(ViewData["HomePage"] is true ? "home-container" : "container")">
-        <main id="main-content" tabindex="-1" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            
-            <a asp-controller="Footer" asp-action="ContactUs">Contact Us</a>
-            <a asp-controller="Footer" asp-action="AboutUs">About Us</a>            
-            <a asp-controller="Footer" asp-action="Mission">Our Mission</a>             
-            <a asp-controller="Footer" asp-action="Careers">Careers</a>            
-            <a asp-controller="Footer" asp-action="Help">Help</a>
+    <main id="main-content" tabindex="-1">@RenderBody()</main>
+    <footer class="site-footer">
+        <div class="shell footer-top">
+            <div class="footer-brand">
+<a class="navbar-brand" asp-controller="Home" asp-action="Index">
+<span class="brand-symbol" aria-hidden="true">↗</span>auzigo<span class="brand-dot">.</span>
+</a>
+<p>A little curiosity.<br />A whole world of possibility.</p>
+<span class="eyebrow">AUSTRALIA → UNITED STATES</span>
+</div>
+            <div>
+<h2>Explore</h2>
+<a asp-controller="Home" asp-action="Index">Find a flight</a>
+<a asp-controller="Home" asp-action="HolidayDestination">Destinations</a>
+<a asp-controller="Footer" asp-action="Help">Planning your trip</a>
+</div>
+            <div>
+<h2>Get to know us</h2>
+<a asp-controller="Footer" asp-action="AboutUs">Our story</a>
+<a asp-controller="Footer" asp-action="Mission">Our mission</a>
+<a asp-controller="Footer" asp-action="Careers">Careers</a>
+</div>
+            <div>
+<h2>Good to know</h2>
+<a asp-controller="Footer" asp-action="ContactUs">Contact & support</a>
+<a asp-controller="Account" asp-action="Login">Account availability</a>
+<a asp-controller="Home" asp-action="Privacy">Privacy</a>
+</div>
         </div>
-        <div class="copyright">
-            <hr><hr>
-  
-            &copy; 2026 - Auzigo - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
+        <div class="shell footer-bottom">
+<span>© 2026 Auzigo · An academic travel-planning project.</span>
+<span>Made for the journey.</span>
+</div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true" defer>
+</script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

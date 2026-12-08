@@ -4,14 +4,33 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<Auzigo.Services.RequestUtcDate>();
-builder.Services.AddScoped<Auzigo.Services.IFlightService, Auzigo.Services.FlightService>();
+// Explicit opt-in: never create, reseed or silently replace a configured database.
+if (string.Equals(builder.Configuration["Flights:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    var options = new Auzigo.Data.Sqlite.SqliteDatabaseOptions();
+    builder.Configuration.GetSection("Sqlite").Bind(options);
+    _ = options.ValidateAndGetPath();
+    builder.Services.AddSingleton<Auzigo.Data.Sqlite.ISqliteConnectionFactory>(
+        new Auzigo.Data.Sqlite.SqliteConnectionFactory(options));
+    builder.Services.AddScoped<Auzigo.Services.IFlightService, Auzigo.Services.SqliteFlightService>();
+}
+else
+{
+    var provider = builder.Configuration["Flights:Provider"];
+    if (!string.IsNullOrWhiteSpace(provider) && !string.Equals(provider, "Sample", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Flights:Provider must be Sample or Sqlite.");
+    builder.Services.AddScoped<Auzigo.Services.IFlightService, Auzigo.Services.FlightService>();
+}
 builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationService, Auzigo.Services.HolidayRecommendationService>();
 builder.Services.AddScoped<Auzigo.Services.IHolidayRecommendationProvider, Auzigo.Services.UnavailableHolidayRecommendationProvider>();
 builder.Services.AddSingleton<Auzigo.Services.AirportService>();
 builder.Services.AddSingleton<Auzigo.Services.AirlineService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<Auzigo.Services.FlightApiClient>(c =>
-    c.BaseAddress = new Uri("https://api.flightapi.io/"));
+{
+    c.BaseAddress = new Uri("https://api.flightapi.io/");
+    c.Timeout = TimeSpan.FromSeconds(25);
+}).RemoveAllLoggers(); // The provider requires the API key in the URL path.
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -33,11 +52,6 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
-//Flight test endpoint
-
-app.MapGet("/api/flight-test", async (Auzigo.Services.FlightApiClient api) =>
-    await api.SearchAsync("SYD", "LAX", new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 29), 2, 1));
-
 app.MapStaticAssets();
 
 app.MapControllerRoute(

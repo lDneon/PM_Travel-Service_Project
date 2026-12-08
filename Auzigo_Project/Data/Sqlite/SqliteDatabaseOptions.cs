@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 
 namespace Auzigo.Data.Sqlite;
 
-// Not bound or registered by Program.cs until provider activation is approved.
+// Bound only when Flights:Provider explicitly selects Sqlite.
 internal sealed class SqliteDatabaseOptions
 {
     public string DatabasePath { get; set; } = string.Empty;

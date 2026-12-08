@@ -1,64 +1,41 @@
-﻿@{
-    ViewData["Title"] = "AboutUs";
-    ViewData["HomePage"] = true;
-}
-
-
-<html>
-<head>
-    <link rel="stylesheet" href="/css/about.css" />
-</head>
-<body>
-    <div class="auzigo-home">
-        <nav class="home-nav" aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-            </a>
-            <div class="home-links">
-                <a asp-controller="Home" asp-action="Index">Flights</a>
-                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
-                <a asp-controller="Account" asp-action="Login">Login</a>
-            </div>
-        </nav>
-
-        <header>
-            <div>
-                <h1>About AuziGo</h1>
-                <p></p>
-            </div>
-            
-        </header>
-        <div class="container">
-            <div class="aboutrow">
-                <div>
-                    <img src="~/css/logo3.png" alt="Alt Logo" width="200" height="200"/>
-                </div>
-                <div>
-                    <h2>Helping travelers get better deals and better experience</h2>
-                    <p></p>
-                </div>
-            </div>
-            <div class="aboutrow row2">
-                <div>
-                    <h2>Our Goals</h2>
-                </div>
-                <div class="rowcontent">
-                    <p>We want to make it easier for Australians travelers to discover affordable flight options and make informed decisions when planning travel to the U.S.</p>
-                    <a asp-controller="Footer" asp-action="Mission" class="linkbtn">Our Mission</a>
-                </div>
-            </div>
-            <div class="aboutrow row3">
-                <div class="imgcontainer">
-                    <a asp-controller="Footer" asp-action="Careers" class="linkbtn">View Careers</a>
-                </div>
-                <div class="rowcontent">
-                    <h2>Join The Team</h2>
-                    <p>Help us give travelers a better experience when traveling with us</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</body>
-
-</html>
+@{ ViewData["Title"] = "Our story"; }
+<section class="shell page-intro">
+<span class="eyebrow">HELLO, WE’RE AUZIGO</span>
+<h1>A big journey.<br />
+<em>A simpler beginning.</em>
+</h1>
+<p>We believe the excitement of a trip should start long before you board the plane. Auzigo brings a little clarity to travelling from Australia to the United States.</p>
+</section>
+<section class="shell content-grid section-space">
+<div class="prose">
+<h2>Built around the way you travel.</h2>
+<p>A budget to keep. A favourite airline. A few dates that might work. Planning an overseas trip means balancing a lot of little decisions. We bring flight options and practical filters together so you can see what fits.</p>
+<p>Auzigo is an academic project exploring how thoughtful design and clear information can make travel planning easier. Our demonstration includes fictional flight data, alongside an optional connection to a live flight provider.</p>
+<h2>Clear about what we do.</h2>
+<p>We help you discover and compare. We do not issue tickets, take payments or manage airline reservations. Any live deal takes you to a third-party seller to confirm the details and book.</p>
+</div>
+<aside class="aside-card">
+<span class="eyebrow">OUR STARTING POINT</span>
+<h2>Australia.<br />Our next chapter?<br />The United States.</h2>
+<p>From a first visit to a long-awaited return, every journey starts with a possibility.</p>
+<a class="button button-dark" asp-controller="Home" asp-action="Index">Find your way <span aria-hidden="true">↗</span>
+</a>
+</aside>
+</section>
+<section class="shell feature-grid section-space">
+<article class="feature-card">
+<span class="feature-number">01 / CLARITY</span>
+<h3>See the details.</h3>
+<p>Routes, stops and prices, with clear distinctions between sample data and live quotes.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">02 / CHOICE</span>
+<h3>Make it yours.</h3>
+<p>Start with your budget, dates and preferences. Let the options work around you.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">03 / CURIOSITY</span>
+<h3>Look a little further.</h3>
+<p>Explore somewhere new, whether you have a destination in mind or are just getting started.</p>
+</article>
+</section>

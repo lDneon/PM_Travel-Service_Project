@@ -90,7 +90,10 @@ public class FrontendTests
             ["AdultCount"] = "3", ["ChildCount"] = "2", ["TripType"] = "OneWay", ["Budget"] = "1500.25",
             ["PreferredAirline"] = "Test Airline", ["MaximumStops"] = "0"
         };
-        var fields = Regex.Matches(form, "name=\"([^\"]+)\"").Select(m => m.Groups[1].Value);
+        var fields = Regex.Matches(form, "<(?:input|select)\\b[^>]*>")
+            .Where(m => !Regex.IsMatch(m.Value, "\\sdisabled(?:[=\\s>])"))
+            .Select(m => Regex.Match(m.Value, "name=\"([^\"]+)\"").Groups[1].Value)
+            .Where(name => name.Length > 0);
         var query = string.Join("&", fields.Select(name => name + "=" + Uri.EscapeDataString(values[name])));
         var response = await client.GetAsync(action + "?" + query);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

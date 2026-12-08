@@ -1,73 +1,27 @@
-﻿@{
-    ViewData["Title"] = "ContactUs";
-    ViewData["HomePage"] = true;
-}
-
-
-<html>
-<head>
-    <link rel="stylesheet" href="/css/contact.css" />
-</head>
-<body>
-    <div class="auzigo-home">
-        <nav class="home-nav" aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index" aria-label="AuziGo home">
-                <img src="~/css/logo 2 new text.png" alt="AuziGo" width="80" height="80" />
-            </a>
-            <div class="home-links">
-                <a asp-controller="Home" asp-action="Index">Flights</a>
-                <a asp-controller="Home" asp-action="HolidayDestination">Holiday destinations</a>
-                <a asp-controller="Account" asp-action="Login">Login</a>
-            </div>
-        </nav>
-        
-        <header>
-            <h1>Contact Us</h1>
-        </header>
-        <div class="bodywrappper">
-            <div class="info">
-                <h2>Have any questions contact us</h2>
-                <h3>Contact Information</h3>
-                <div>
-                    <label>Email:</label>
-                    <p>auziogo@outlook.net</p><br>
-                </div>
-                <div>
-                    <label>Phone:</label>
-                    <p>123-456-6789</p><br>
-                </div>
-                <div>
-                    <label>Business Hours:</label>
-                    <p>Monday - Sunday 8:00am - 8:00pm EDT</p>
-                </div>
-            
-            </div>
-            <div class="contact_form">
-                <form method="" action="">
-                    <div>
-                        <label>Name</label>
-                        <input type="text" placeholer="Name:" name="name" required /><br>
-                    </div>
-                    <div>
-                        <label>Email</label>
-                        <input type="email" placeholer="Email" name="email" required /><br>
-                    </div>
-                    <div>
-                        <label>Phone</label>
-                        <input type="tel" placeholer="Phone Numeber" name="phone" required /><br>
-                    </div>
-                    <div>
-                        <label>Your Message</label>
-                        <textarea></textarea><br>
-                    </div>
-                
-                    <input type="submit" value="Send" class="submitbtn" name="submit"/>
-                </form>
-
-            </div>
-        </div>
-    </div>
-
-</body>
-
-</html>
+@{ ViewData["Title"] = "Contact and support"; }
+<section class="shell page-intro">
+<span class="eyebrow">LET’S POINT YOU IN THE RIGHT DIRECTION</span>
+<h1>A little guidance<br />
+<em>goes a long way.</em>
+</h1>
+<p>Find help with searching, understand a fare or learn more about the project.</p>
+</section>
+<section class="shell feature-grid section-space">
+<article class="feature-card">
+<span class="feature-number">SEARCH & PLANNING</span>
+<h3>Start with the essentials.</h3>
+<p>Our help page explains demo data, live fares, currency and search filters.</p>
+<a class="text-link" style="margin-top:24px" asp-controller="Footer" asp-action="Help">Browse the answers <span aria-hidden="true">↗</span>
+</a>
+</article>
+<article class="feature-card">
+<span class="feature-number">BOOKINGS & TICKETS</span>
+<h3>Talk to your seller.</h3>
+<p>For a reservation, refund or cancellation, contact the airline or booking company that issued your ticket. Auzigo does not manage bookings.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">ABOUT THIS PROJECT</span>
+<h3>Built to learn.</h3>
+<p>This is an academic demonstration. There is no monitored support inbox or message delivery service. For project feedback, contact the course project team through your usual course channel.</p>
+</article>
+</section>

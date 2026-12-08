@@ -1,0 +1,36 @@
+@model Auzigo.Models.Flight
+@using System.Globalization
+@{ var duration = Model.ArrivalTime - Model.DepartureTime; }
+<article class="flight-card">
+    <div class="flight-card-top">
+<span class="airline-mark" aria-hidden="true">↗</span>
+<h3>@Model.Airline</h3>
+<span class="badge badge-neutral">@(Model.Stops == 0 ? "Nonstop" : $"{Model.Stops} stop(s)")</span>
+</div>
+    <div class="flight-itinerary">
+        <div>
+<div class="flight-time">@Model.DepartureTime.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DepartureAirport</span>
+<span class="flight-date">@Model.DepartureTime.ToString("d MMM")</span>
+</div>
+        <div class="flight-line">
+<span>@((int)duration.TotalHours)h @duration.Minutes.ToString("00")m</span>
+<div class="line">
+</div>
+<span>One-way</span>
+</div>
+        <div>
+<div class="flight-time">@Model.ArrivalTime.ToString("HH:mm")</div>
+<span class="flight-airport">@Model.DestinationAirport</span>
+<span class="flight-date">@Model.ArrivalTime.ToString("d MMM")</span>
+</div>
+        <div class="flight-price">
+<strong>@Model.Price.ToString("0.00", CultureInfo.InvariantCulture) @Model.Currency</strong>
+<small>Base fare · not a party total</small>
+</div>
+    </div>
+    <details>
+<summary>Flight details</summary>
+<p>Departure: @Model.DepartureTime.ToString("yyyy-MM-dd HH:mm zzz")<br />Arrival: @Model.ArrivalTime.ToString("yyyy-MM-dd HH:mm zzz")<br />Reference: @Model.Id<br />Illustrative or stored itinerary. Not a live offer and cannot be booked through Auzigo.</p>
+</details>
+</article>

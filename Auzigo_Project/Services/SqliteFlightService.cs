@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Auzigo.Services;
 
-// Test-host opt-in only. Production continues to register FlightService.
+// Explicitly enabled with Flights:Provider=Sqlite; sample search remains the default.
 internal sealed class SqliteFlightService(ISqliteConnectionFactory connections) : IFlightService
 {
     public Task<IReadOnlyList<Flight>> SearchAsync(SearchCriteria criteria, CancellationToken cancellationToken = default)

@@ -55,7 +55,7 @@ public class FlightApiClient
         await using var stream = await res.Content.ReadAsStreamAsync(ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
 
-        var flights = Parse(doc.RootElement, currency);
+        var flights = Parse(doc.RootElement, currency, returnDate is not null);
 
         // Only cache non-empty results so a temporary failure isn't remembered
         if (flights.Count > 0) _cache.Set(cacheKey, flights, TimeSpan.FromMinutes(15));
@@ -80,7 +80,7 @@ public class FlightApiClient
     private static int StopCount(JsonElement e) =>
         e.TryGetProperty("stop_count", out var sc) && sc.ValueKind == JsonValueKind.Number ? sc.GetInt32() : 0;
 
-    private static IReadOnlyList<LiveFlight> Parse(JsonElement root, string currency)
+    private static IReadOnlyList<LiveFlight> Parse(JsonElement root, string currency, bool requireReturn)
     {
         var legs = Index(root, "legs");
         var places = Index(root, "places");
@@ -133,6 +133,8 @@ public class FlightApiClient
                     retArr = DateTime.Parse(Str(b, "arrival"));
                     retStops = StopCount(b);
                 }
+
+                if (requireReturn && (retDep is null || retArr is null)) continue;
 
                 result.Add(new LiveFlight(
                     Code("origin_place_id"), Code("destination_place_id"), airline,
