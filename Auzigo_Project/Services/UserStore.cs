@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 
@@ -5,9 +6,12 @@ namespace Auzigo.Services;
 
 public sealed record AccountUser(long UserId, string Username, string CreatedAt);
 
+public sealed record AccountPreferences(string? Budget, string? PreferredAirline);
+
 // Login accounts live in a small SQLite file of their own (App_Data/auzigo-users.db by default,
 // or the path in Auth:UserDatabasePath). The reviewed flight database is opened read-only, so
 // accounts cannot be written there yet. Passwords are stored as salted PBKDF2 hashes, never as text.
+// Each account also keeps a budget and a preferred airline for the Account page.
 public sealed class UserStore
 {
   private const int SaltSize = 16;
@@ -81,6 +85,54 @@ public sealed class UserStore
     return new AccountUser(reader.GetInt64(0), reader.GetString(1), reader.GetString(3));
   }
 
+  public AccountPreferences GetPreferences(long userId)
+  {
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = "SELECT Budget, PreferredAirline FROM LoginUser WHERE UserId = $id";
+    command.Parameters.AddWithValue("$id", userId);
+    using var reader = command.ExecuteReader();
+    if (!reader.Read())
+      return new AccountPreferences(null, null);
+    var budget = reader.IsDBNull(0) ? null : reader.GetString(0);
+    var airline = reader.IsDBNull(1) ? null : reader.GetString(1);
+    return new AccountPreferences(budget, airline);
+  }
+
+  public bool TrySavePreferences(long userId, string? budget, string? airline, out string error)
+  {
+    budget = budget?.Trim();
+    airline = airline?.Trim();
+
+    string? storedBudget = null;
+    if (!string.IsNullOrEmpty(budget))
+    {
+      if (!decimal.TryParse(budget, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount) || amount < 0 || amount > 1_000_000)
+      {
+        error = "Budget must be a number between 0 and 1,000,000.";
+        return false;
+      }
+      storedBudget = amount.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    if (!string.IsNullOrEmpty(airline) && airline.Length > 60)
+    {
+      error = "Preferred airline must be 60 characters or fewer.";
+      return false;
+    }
+    string? storedAirline = string.IsNullOrEmpty(airline) ? null : airline;
+
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = "UPDATE LoginUser SET Budget = $budget, PreferredAirline = $airline WHERE UserId = $id";
+    command.Parameters.AddWithValue("$budget", (object?)storedBudget ?? DBNull.Value);
+    command.Parameters.AddWithValue("$airline", (object?)storedAirline ?? DBNull.Value);
+    command.Parameters.AddWithValue("$id", userId);
+    command.ExecuteNonQuery();
+    error = string.Empty;
+    return true;
+  }
+
   private static bool IsValidUsername(string username) =>
     username.Length is >= 3 and <= 32 &&
     username.All(c => (c is >= 'a' and <= 'z') || (c is >= 'A' and <= 'Z') || (c is >= '0' and <= '9') || c is '.' or '-' or '_');
@@ -107,11 +159,28 @@ public sealed class UserStore
       UserId INTEGER PRIMARY KEY AUTOINCREMENT,
       Username TEXT NOT NULL COLLATE NOCASE UNIQUE,
       PasswordHash TEXT NOT NULL,
-      CreatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now'))
+      CreatedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now')),
+      Budget TEXT NULL,
+      PreferredAirline TEXT NULL
       )";
       command.ExecuteNonQuery();
+      // Databases created before preferences existed need the two new columns added.
+      AddColumnIfMissing(connection, "Budget");
+      AddColumnIfMissing(connection, "PreferredAirline");
       initialized = true;
     }
+  }
+
+  private static void AddColumnIfMissing(SqliteConnection connection, string column)
+  {
+    using var check = connection.CreateCommand();
+    check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('LoginUser') WHERE name = $name";
+    check.Parameters.AddWithValue("$name", column);
+    if (Convert.ToInt64(check.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
+      return;
+    using var alter = connection.CreateCommand();
+    alter.CommandText = "ALTER TABLE LoginUser ADD COLUMN " + column + " TEXT NULL";
+    alter.ExecuteNonQuery();
   }
 
   private static string Hash(string password)
