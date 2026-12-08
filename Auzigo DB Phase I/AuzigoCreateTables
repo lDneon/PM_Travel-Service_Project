@@ -1,4 +1,4 @@
-* ============================================================
+/* ============================================================
    Auzigo - Phase 1 database
    01 - Create tables, keys and constraints
    Target: Microsoft SQL Server 2019 or later (also Azure SQL / LocalDB)
@@ -196,6 +196,18 @@ CREATE TABLE UserPreference (
 );
 GO
  
+- An airline a user prefers. A user's preferences can list many airlines (UserPreference to Airline, many-to-many).
+CREATE TABLE PreferredAirline (
+PreferredAirlineID INT IDENTITY(1,1) NOT NULL,
+PreferenceID INT NOT NULL,
+AirlineID INT NOT NULL,
+CONSTRAINT PK_PreferredAirline PRIMARY KEY (PreferredAirlineID),
+CONSTRAINT UQ_PreferredAirline_PrefAirline UNIQUE (PreferenceID, AirlineID),
+CONSTRAINT FK_PreferredAirline_Preference FOREIGN KEY (PreferenceID) REFERENCES UserPreference (PreferenceID) ON DELETE CASCADE,
+CONSTRAINT FK_PreferredAirline_Airline FOREIGN KEY (AirlineID) REFERENCES Airline (AirlineID) ON DELETE NO ACTION
+);
+GO
+
 -- A search a user saved so they can come back to it.
 CREATE TABLE SavedSearch (
     SearchID         INT           IDENTITY(1,1) NOT NULL,
